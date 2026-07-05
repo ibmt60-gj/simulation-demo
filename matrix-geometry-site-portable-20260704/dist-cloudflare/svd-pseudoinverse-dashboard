@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SVD 视角理解 Moore-Penrose 伪逆</title>
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --panel: #ffffff;
+      --ink: #202124;
+      --muted: #6a6f77;
+      --line: #d9ddd7;
+      --input: #3468c0;
+      --output: #11836f;
+      --accent: #c45f2c;
+      --warn: #a73535;
+      --violet: #7251a7;
+      --shadow: 0 16px 40px rgba(32, 33, 36, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      height: 100vh;
+      display: grid;
+      grid-template-columns:
+        clamp(180px, 16vw, 220px)
+        minmax(640px, 1fr)
+        clamp(220px, 19vw, 270px);
+      gap: 14px;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .concept-panel,
+    .control-panel {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 14px 14px 11px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-header h1,
+    .panel-header h2 {
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    .panel-header h1 {
+      font-size: 20px;
+      line-height: 1.18;
+    }
+
+    .panel-header h2 {
+      font-size: 17px;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dashboard-home-link {
+      display: inline-flex;
+      margin-top: 10px;
+      color: var(--output);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .dashboard-home-link:hover {
+      text-decoration: underline;
+    }
+
+    .concept-list,
+    .scenario-tabs {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .concept-list {
+      overflow: auto;
+      align-content: start;
+    }
+
+    .scenario-button {
+      border: 1px solid var(--line);
+      background: #fafafa;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 9px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+    }
+
+    .scenario-button:hover {
+      border-color: #aeb7b0;
+      background: #f0f5f3;
+    }
+
+    .scenario-button.active {
+      border-color: var(--output);
+      background: #e8f4f0;
+      color: #0b5e51;
+      font-weight: 700;
+    }
+
+    .concept-summary,
+    .concept-card {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf8;
+    }
+
+    .concept-summary h2 {
+      margin: 0 0 7px;
+      font-size: 15px;
+    }
+
+    .concept-summary p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .concept-card {
+      margin: 0 12px 12px;
+    }
+
+    .concept-card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .formula {
+      display: inline-block;
+      margin: 6px 0 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #eef2f7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .concept-card p,
+    .legend p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stage-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stage-title {
+      min-width: 0;
+    }
+
+    .stage-title h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .stage-title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #fbfbfb;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .canvas-wrap {
+      min-height: 360px;
+      position: relative;
+      background: #fbfaf6;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex: 0 0 12px;
+    }
+
+    .control-scroll {
+      overflow: auto;
+      padding: 12px;
+    }
+
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      letter-spacing: 0;
+    }
+
+    .control-section {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+
+    .control-section:last-child {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 38px minmax(78px, 1fr) 42px;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--output);
+    }
+
+    .value {
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      text-align: right;
+    }
+
+    .matrix-output {
+      display: grid;
+      gap: 8px;
+    }
+
+    .readout {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px;
+      background: #fbfbfb;
+    }
+
+    .readout strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .readout code {
+      display: block;
+      overflow-x: auto;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      white-space: pre;
+    }
+
+    .warning {
+      display: none;
+      margin-top: 10px;
+      padding: 9px;
+      border: 1px solid #e6b7a7;
+      border-radius: 6px;
+      background: #fff2ed;
+      color: var(--warn);
+      font-size: 12px;
+    }
+
+    .warning.visible {
+      display: block;
+    }
+
+    @media (max-width: 1160px) {
+      .app {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+
+      .stage-panel {
+        min-height: 620px;
+      }
+
+      .legend {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        padding: 8px;
+      }
+
+      .stage-toolbar {
+        align-items: flex-start;
+      }
+
+      .legend {
+        grid-template-columns: 1fr;
+      }
+
+      .slider-row {
+        grid-template-columns: 44px minmax(80px, 1fr) 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="panel concept-panel" aria-label="概念速览">
+      <div class="panel-header">
+        <h1>SVD 视角理解伪逆</h1>
+        <p class="subtitle">左侧是概念速览；中间和右侧由矩阵案例与参数驱动。</p>
+        <a class="dashboard-home-link" href="index.html">返回矩阵学习主页</a>
+      </div>
+      <section class="concept-list" id="conceptList" aria-label="概念说明"></section>
+    </aside>
+
+    <section class="panel stage-panel" aria-label="几何画布">
+      <div class="stage-toolbar">
+        <div class="stage-title">
+          <h2 id="stageTitle">几何视图</h2>
+          <p id="stageHint">选择矩阵案例并调整参数，观察空间关系怎样改变。</p>
+        </div>
+        <div class="badge-row" id="badges"></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="geometryCanvas" width="980" height="620"></canvas>
+      </div>
+      <div class="legend" aria-label="图例">
+        <div class="legend-item"><span class="swatch" style="background: var(--input)"></span>输入空间 / 解向量</div>
+        <div class="legend-item"><span class="swatch" style="background: var(--output)"></span>输出空间 / 列空间</div>
+        <div class="legend-item"><span class="swatch" style="background: var(--accent)"></span>目标 b 与残差</div>
+        <div class="legend-item"><span class="swatch" style="background: var(--violet)"></span>奇异方向</div>
+        <div class="legend-item"><span class="swatch" style="background: #87913d"></span>单位圆变形</div>
+      </div>
+    </section>
+
+    <aside class="panel control-panel" aria-label="实验控制台">
+      <div class="panel-header">
+        <h2>实验控制台</h2>
+        <p class="subtitle">切换矩阵案例，拖动参数，实时查看伪逆、投影和残差。</p>
+      </div>
+      <div class="control-scroll">
+        <section class="control-section">
+          <h3 class="section-title">矩阵案例</h3>
+          <div class="scenario-tabs" id="scenarioTabs"></div>
+        </section>
+
+        <section class="control-section">
+          <h3 class="section-title">矩阵 A</h3>
+          <div id="matrixControls"></div>
+        </section>
+
+        <section class="control-section">
+          <h3 class="section-title">输入 x</h3>
+          <div id="xControls"></div>
+        </section>
+
+        <section class="control-section">
+          <h3 class="section-title">目标 b</h3>
+          <div id="bControls"></div>
+          <div class="warning" id="warning"></div>
+        </section>
+
+        <section class="control-section">
+          <h3 class="section-title">实时数值</h3>
+          <div class="matrix-output" id="readouts"></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+  <script>
+(function initSvdCore(root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  }
+  root.SvdCore = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function createSvdCore() {
+  const EPS = 1e-10;
+
+  function rows(matrix) {
+    return matrix.length;
+  }
+
+  function cols(matrix) {
+    return matrix[0].length;
+  }
+
+  function zeros(rowCount, colCount) {
+    return Array.from({ length: rowCount }, () => Array(colCount).fill(0));
+  }
+
+  function clone(matrix) {
+    return matrix.map((row) => row.slice());
+  }
+
+  function transpose(matrix) {
+    const result = zeros(cols(matrix), rows(matrix));
+    for (let r = 0; r < rows(matrix); r += 1) {
+      for (let c = 0; c < cols(matrix); c += 1) {
+        result[c][r] = matrix[r][c];
+      }
+    }
+    return result;
+  }
+
+  function multiply(left, right) {
+    if (cols(left) !== rows(right)) {
+      throw new Error("Matrix dimensions do not align for multiplication.");
+    }
+    const result = zeros(rows(left), cols(right));
+    for (let r = 0; r < rows(left); r += 1) {
+      for (let c = 0; c < cols(right); c += 1) {
+        let sum = 0;
+        for (let k = 0; k < cols(left); k += 1) {
+          sum += left[r][k] * right[k][c];
+        }
+        result[r][c] = clean(sum);
+      }
+    }
+    return result;
+  }
+
+  function add(left, right) {
+    return left.map((row, r) => row.map((value, c) => clean(value + right[r][c])));
+  }
+
+  function subtract(left, right) {
+    return left.map((row, r) => row.map((value, c) => clean(value - right[r][c])));
+  }
+
+  function scale(matrix, factor) {
+    return matrix.map((row) => row.map((value) => clean(value * factor)));
+  }
+
+  function dot(a, b) {
+    return a.reduce((sum, value, index) => sum + value * b[index], 0);
+  }
+
+  function norm(vector) {
+    return Math.hypot(...vector);
+  }
+
+  function normalize(vector) {
+    const length = norm(vector);
+    if (length < EPS) {
+      return vector.map(() => 0);
+    }
+    return vector.map((value) => clean(value / length));
+  }
+
+  function clean(value) {
+    return Math.abs(value) < EPS ? 0 : value;
+  }
+
+  function inverse2(matrix) {
+    if (rows(matrix) !== 2 || cols(matrix) !== 2) {
+      throw new Error("inverse2 expects a 2x2 matrix.");
+    }
+    const [[a, b], [c, d]] = matrix;
+    const determinant = a * d - b * c;
+    if (Math.abs(determinant) < EPS) {
+      throw new Error("Matrix is singular.");
+    }
+    return [
+      [clean(d / determinant), clean(-b / determinant)],
+      [clean(-c / determinant), clean(a / determinant)]
+    ];
+  }
+
+  function symmetricEigen2(matrix) {
+    const [[a, b], [, d]] = matrix;
+    const center = (a + d) / 2;
+    const radius = Math.hypot((a - d) / 2, b);
+    const lambda1 = clean(center + radius);
+    const lambda2 = clean(center - radius);
+    return [
+      { value: Math.max(lambda1, 0), vector: eigenVectorFor(matrix, lambda1, true) },
+      { value: Math.max(lambda2, 0), vector: eigenVectorFor(matrix, lambda2, false) }
+    ];
+  }
+
+  function eigenVectorFor(matrix, lambda, preferFirst) {
+    const [[a, b], [, d]] = matrix;
+    if (Math.abs(b) > EPS || Math.abs(a - lambda) > EPS) {
+      return normalize([b, lambda - a]);
+    }
+    if (Math.abs(b) > EPS || Math.abs(d - lambda) > EPS) {
+      return normalize([lambda - d, b]);
+    }
+    return preferFirst ? [1, 0] : [0, 1];
+  }
+
+  function matrixFromColumns(columns) {
+    return columns[0].map((_, rowIndex) => columns.map((column) => clean(column[rowIndex])));
+  }
+
+  function column(matrix, index) {
+    return matrix.map((row) => row[index]);
+  }
+
+  function multiplyMatrixVector(matrix, vector) {
+    return matrix.map((row) => clean(dot(row, vector)));
+  }
+
+  function perpendicular(vector) {
+    return normalize([-vector[1], vector[0]]);
+  }
+
+  function svd2x2(matrix) {
+    if (rows(matrix) !== 2 || cols(matrix) !== 2) {
+      throw new Error("svd2x2 expects a 2x2 matrix.");
+    }
+
+    const ata = multiply(transpose(matrix), matrix);
+    const eigen = symmetricEigen2(ata);
+    const singularValues = eigen.map((entry) => clean(Math.sqrt(entry.value)));
+    const vColumns = eigen.map((entry) => entry.vector);
+    if (dot(vColumns[0], vColumns[1]) > 1e-7) {
+      vColumns[1] = perpendicular(vColumns[0]);
+    }
+
+    const uColumns = [];
+    for (let i = 0; i < 2; i += 1) {
+      if (singularValues[i] > EPS) {
+        uColumns.push(normalize(multiplyMatrixVector(matrix, vColumns[i])));
+      } else if (uColumns.length === 0) {
+        uColumns.push([1, 0]);
+      } else {
+        uColumns.push(perpendicular(uColumns[0]));
+      }
+    }
+    if (Math.abs(dot(uColumns[0], uColumns[1])) > 1e-7) {
+      uColumns[1] = perpendicular(uColumns[0]);
+    }
+
+    return {
+      U: matrixFromColumns(uColumns),
+      singularValues,
+      V: matrixFromColumns(vColumns)
+    };
+  }
+
+  function pseudoinverse2x2(matrix) {
+    const svd = svd2x2(matrix);
+    const sigmaPlus = [
+      [svd.singularValues[0] > EPS ? 1 / svd.singularValues[0] : 0, 0],
+      [0, svd.singularValues[1] > EPS ? 1 / svd.singularValues[1] : 0]
+    ];
+    return multiply(multiply(svd.V, sigmaPlus), transpose(svd.U));
+  }
+
+  function pseudoinverse(matrix) {
+    const rowCount = rows(matrix);
+    const colCount = cols(matrix);
+    if (rowCount === 2 && colCount === 2) {
+      return pseudoinverse2x2(matrix);
+    }
+
+    const at = transpose(matrix);
+    if (rowCount >= colCount && colCount === 2) {
+      return multiply(inverse2(multiply(at, matrix)), at);
+    }
+    if (rowCount <= colCount && rowCount === 2) {
+      return multiply(at, inverse2(multiply(matrix, at)));
+    }
+    throw new Error("This educational core supports 2x2, full-column-rank mx2, and full-row-rank 2xn matrices.");
+  }
+
+  function vectorToColumn(vector) {
+    return vector.map((value) => [value]);
+  }
+
+  function columnToVector(matrix) {
+    return matrix.map((row) => row[0]);
+  }
+
+  function roundMatrix(matrix, digits = 3) {
+    const factor = 10 ** digits;
+    return matrix.map((row) => row.map((value) => clean(Math.round(value * factor) / factor)));
+  }
+
+  function projectOntoColumnSpace(matrix, bColumn) {
+    return multiply(matrix, multiply(pseudoinverse(matrix), bColumn));
+  }
+
+  return {
+    EPS,
+    add,
+    clean,
+    clone,
+    column,
+    columnToVector,
+    dot,
+    inverse2,
+    multiply,
+    norm,
+    normalize,
+    projectOntoColumnSpace,
+    pseudoinverse,
+    roundMatrix,
+    scale,
+    subtract,
+    svd2x2,
+    transpose,
+    vectorToColumn,
+    zeros
+  };
+});
+
+  </script>
+  <script>
+(function initDashboard() {
+  const core = window.SvdCore;
+  const colors = {
+    input: "#3468c0",
+    output: "#11836f",
+    accent: "#c45f2c",
+    residual: "#a73535",
+    violet: "#7251a7",
+    circle: "#87913d",
+    grid: "#e4e6e1",
+    text: "#202124",
+    muted: "#6a6f77"
+  };
+
+  const concepts = [
+    {
+      id: "svd",
+      label: "SVD 分解",
+      title: "A = UΣVᵀ",
+      formula: "x --Vᵀ--> 主轴坐标 --Σ--> 拉伸 --U--> Ax",
+      body: "右奇异向量是输入空间里最自然的方向；奇异值告诉这些方向被放大或压扁多少；左奇异向量给出输出空间里的对应方向。"
+    },
+    {
+      id: "pinv",
+      label: "伪逆公式",
+      title: "A⁺ = VΣ⁺Uᵀ",
+      formula: "b --Uᵀ--> 输出主轴 --Σ⁺--> 可逆缩放 --V--> A⁺b",
+      body: "伪逆不是盲目反解。它只沿非零奇异值方向回推；被压成 0 的方向不会被硬恢复。"
+    },
+    {
+      id: "spaces",
+      label: "四个子空间",
+      title: "行空间、列空间、零空间、左零空间",
+      formula: "Rⁿ = Row(A) ⊕ Null(A),  Rᵐ = Col(A) ⊕ Null(Aᵀ)",
+      body: "列空间包含所有真正能由 Ax 到达的输出。b 中到不了的部分成为残差，它与列空间正交。"
+    },
+    {
+      id: "least",
+      label: "最小二乘",
+      title: "超定时：A⁺b 是最小二乘解",
+      formula: "x̂ = A⁺b,  Ax̂ = proj_col(A)(b)",
+      body: "当方程太多无法同时满足时，伪逆给出让残差长度最小的 x。几何上就是先把 b 投影到列空间。"
+    },
+    {
+      id: "minimum",
+      label: "最小范数",
+      title: "欠定时：A⁺b 是最短解",
+      formula: "在所有 Ax=b 的解里，A⁺b 离原点最近",
+      body: "当未知数多于方程时，解通常不唯一。伪逆选择不含零空间多余分量的那个，也就是范数最小的解。"
+    }
+  ];
+
+  const scenarios = {
+    full: {
+      label: "满秩 2x2",
+      badge: "可逆",
+      description: "两个奇异值都非零，伪逆等于普通逆。",
+      matrix: [[1.4, -0.5], [0.7, 1.2]],
+      x: [1.0, 0.6],
+      b: [1.5, 1.1],
+      matrixRange: [-2, 2],
+      vectorRange: [-3, 3]
+    },
+    rank: {
+      label: "降秩 2x2",
+      badge: "有零空间",
+      description: "一个方向被压扁，伪逆只能恢复列空间中的分量。",
+      matrix: [[1.2, 0.6], [0.8, 0.4]],
+      x: [1.0, -1.0],
+      b: [1.4, 1.8],
+      matrixRange: [-2, 2],
+      vectorRange: [-3, 3]
+    },
+    tall: {
+      label: "瘦矩阵 3x2",
+      badge: "最小二乘",
+      description: "输出维度高于输入维度，b 常常需要投影到列空间。",
+      matrix: [[1, 0], [0, 1], [1, 1]],
+      x: [1.1, 0.4],
+      b: [2, 1, 4],
+      matrixRange: [-2, 2],
+      vectorRange: [-4, 4]
+    },
+    wide: {
+      label: "宽矩阵 2x3",
+      badge: "最小范数",
+      description: "未知量更多，伪逆选出不带零空间多余分量的最短解。",
+      matrix: [[1, 0, 1], [0, 1, 1]],
+      x: [1, 0, 1],
+      b: [3, 2],
+      matrixRange: [-2, 2],
+      vectorRange: [-4, 4]
+    }
+  };
+
+  const state = {
+    scenario: "full",
+    matrix: core.clone(scenarios.full.matrix),
+    x: scenarios.full.x.slice(),
+    b: scenarios.full.b.slice()
+  };
+
+  const elements = {
+    badges: document.getElementById("badges"),
+    bControls: document.getElementById("bControls"),
+    canvas: document.getElementById("geometryCanvas"),
+    conceptList: document.getElementById("conceptList"),
+    matrixControls: document.getElementById("matrixControls"),
+    readouts: document.getElementById("readouts"),
+    scenarioTabs: document.getElementById("scenarioTabs"),
+    stageHint: document.getElementById("stageHint"),
+    stageTitle: document.getElementById("stageTitle"),
+    warning: document.getElementById("warning"),
+    xControls: document.getElementById("xControls")
+  };
+
+  const context = elements.canvas.getContext("2d");
+
+  function activeScenario() {
+    return scenarios[state.scenario];
+  }
+
+  function resetScenario(id) {
+    const scenario = scenarios[id];
+    state.scenario = id;
+    state.matrix = core.clone(scenario.matrix);
+    state.x = scenario.x.slice();
+    state.b = scenario.b.slice();
+    render();
+  }
+
+  function setup() {
+    renderConceptList();
+
+    elements.scenarioTabs.innerHTML = Object.entries(scenarios).map(([id, scenario]) => (
+      `<button class="scenario-button" type="button" data-scenario="${id}">${scenario.label}</button>`
+    )).join("");
+
+    elements.scenarioTabs.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-scenario]");
+      if (!button) return;
+      resetScenario(button.dataset.scenario);
+    });
+
+    window.addEventListener("resize", renderCanvas);
+    render();
+  }
+
+  function render() {
+    renderScenarioTabs();
+    renderStageHeader();
+    renderControls();
+    renderReadouts();
+    renderCanvas();
+  }
+
+  function renderScenarioTabs() {
+    elements.scenarioTabs.querySelectorAll("[data-scenario]").forEach((button) => {
+      button.classList.toggle("active", button.dataset.scenario === state.scenario);
+    });
+  }
+
+  function renderConceptList() {
+    elements.conceptList.innerHTML = concepts.map((concept) => `
+      <article class="concept-summary">
+        <h2>${concept.label}</h2>
+        <span class="formula">${concept.formula}</span>
+        <p>${concept.body}</p>
+      </article>
+    `).join("");
+  }
+
+  function renderStageHeader() {
+    const scenario = activeScenario();
+    elements.stageTitle.textContent = `几何实验 · ${scenario.label}`;
+    elements.stageHint.textContent = scenarioHint(state.scenario);
+  }
+
+  function scenarioHint(scenarioId) {
+    const hints = {
+      full: "当前满秩：单位圆被 A 变成椭圆，两个长短轴都可逆，A⁺等于普通逆。",
+      rank: "当前降秩：单位圆被压成一条线段，A⁺只回推列空间里可解释的分量。",
+      tall: "当前超定：目标 b 通常不在列空间里，AA⁺b 是最近可达点，残差最短。",
+      wide: "当前欠定：满足 Ax=b 的解不唯一，A⁺b 是离原点最近的那一个。"
+    };
+    return hints[scenarioId];
+  }
+
+  function renderControls() {
+    elements.matrixControls.innerHTML = renderSliderGroup("a", flattenMatrix(state.matrix), activeScenario().matrixRange, (index, value) => {
+      const colCount = state.matrix[0].length;
+      state.matrix[Math.floor(index / colCount)][index % colCount] = value;
+    }, matrixLabels(state.matrix));
+
+    elements.xControls.innerHTML = renderSliderGroup("x", state.x, activeScenario().vectorRange, (index, value) => {
+      state.x[index] = value;
+    }, state.x.map((_, index) => `x${index + 1}`));
+
+    elements.bControls.innerHTML = renderSliderGroup("b", state.b, activeScenario().vectorRange, (index, value) => {
+      state.b[index] = value;
+    }, state.b.map((_, index) => `b${index + 1}`));
+
+    bindSliders(elements.matrixControls);
+    bindSliders(elements.xControls);
+    bindSliders(elements.bControls);
+  }
+
+  function renderSliderGroup(prefix, values, range, updateValue, labels) {
+    const [min, max] = range;
+    return values.map((value, index) => `
+      <label class="slider-row">
+        <span>${labels[index]}</span>
+        <input type="range" min="${min}" max="${max}" step="0.1" value="${value}" data-prefix="${prefix}" data-index="${index}">
+        <span class="value">${formatNumber(value, 1)}</span>
+      </label>
+    `).join("");
+  }
+
+  function bindSliders(container) {
+    container.querySelectorAll("input[type='range']").forEach((input) => {
+      input.addEventListener("input", () => {
+        const index = Number(input.dataset.index);
+        const value = Number(input.value);
+        if (input.dataset.prefix === "a") {
+          const colCount = state.matrix[0].length;
+          state.matrix[Math.floor(index / colCount)][index % colCount] = value;
+        }
+        if (input.dataset.prefix === "x") state.x[index] = value;
+        if (input.dataset.prefix === "b") state.b[index] = value;
+        renderControls();
+        renderReadouts();
+        renderCanvas();
+      });
+    });
+  }
+
+  function renderReadouts() {
+    const derived = computeDerived();
+    elements.warning.classList.toggle("visible", Boolean(derived.warning));
+    elements.warning.textContent = derived.warning || "";
+
+    elements.badges.innerHTML = [
+      activeScenario().badge,
+      `${state.matrix.length}x${state.matrix[0].length}`,
+      `rank ≈ ${derived.rank}`,
+      derived.singularText
+    ].filter(Boolean).map((text) => `<span class="badge">${text}</span>`).join("");
+
+    elements.readouts.innerHTML = [
+      ["A", state.matrix],
+      ["A⁺", derived.pinv],
+      ["奇异值", derived.singularValues.map((value) => [value])],
+      ["Ax", derived.ax],
+      ["A⁺b", derived.solution],
+      ["AA⁺b", derived.projection],
+      ["残差 b - AA⁺b", derived.residual]
+    ].map(([label, matrix]) => readout(label, matrix)).join("");
+  }
+
+  function readout(label, matrix) {
+    return `
+      <div class="readout">
+        <strong>${label}</strong>
+        <code>${formatMatrix(matrix)}</code>
+      </div>
+    `;
+  }
+
+  function computeDerived() {
+    const xColumn = core.vectorToColumn(state.x);
+    const bColumn = core.vectorToColumn(state.b);
+    let pinv = core.zeros(state.matrix[0].length, state.matrix.length);
+    let solution = core.zeros(state.matrix[0].length, 1);
+    let projection = core.zeros(state.matrix.length, 1);
+    let residual = core.clone(bColumn);
+    let warning = "";
+
+    try {
+      pinv = core.pseudoinverse(state.matrix);
+      solution = core.multiply(pinv, bColumn);
+      projection = core.multiply(state.matrix, solution);
+      residual = core.subtract(bColumn, projection);
+    } catch (error) {
+      warning = `${error.message} 请避开完全奇异的瘦/宽矩阵，或切回预设案例。`;
+    }
+
+    const ax = core.multiply(state.matrix, xColumn);
+    const singularValues = estimateSingularValues(state.matrix);
+    const rank = singularValues.filter((value) => value > 1e-7).length;
+    const singularText = singularValues.length ? `σ = ${singularValues.map((value) => formatNumber(value, 2)).join(", ")}` : "";
+    if (!warning && singularValues.some((value) => value <= 1e-7)) {
+      warning = "至少一个奇异值接近 0：这个方向不能被普通逆恢复，伪逆会把它丢弃。";
+    }
+
+    return {
+      ax,
+      pinv,
+      projection,
+      rank,
+      residual,
+      singularText,
+      singularValues,
+      solution,
+      warning
+    };
+  }
+
+  function renderCanvas() {
+    const rect = elements.canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    elements.canvas.width = Math.max(640, Math.floor(rect.width * dpr));
+    elements.canvas.height = Math.max(420, Math.floor(rect.height * dpr));
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const width = elements.canvas.width / dpr;
+    const height = elements.canvas.height / dpr;
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = "#fbfaf6";
+    context.fillRect(0, 0, width, height);
+
+    const derived = computeDerived();
+    const planeScale = Math.min(height * 0.105, width * 0.075);
+    const left = { x: width * 0.24, y: height * 0.56, scale: planeScale };
+    const right = { x: width * 0.76, y: height * 0.56, scale: planeScale };
+
+    drawPlane(left, "输入空间 Rⁿ", colors.input);
+    drawPlane(right, "输出空间 Rᵐ", colors.output);
+    drawTransform(left, right, derived);
+    drawFooterLabels(width, height, derived);
+  }
+
+  function drawPlane(plane, label, color) {
+    const size = plane.scale * 3.2;
+    context.save();
+    context.strokeStyle = colors.grid;
+    context.lineWidth = 1;
+    for (let i = -3; i <= 3; i += 1) {
+      drawLine([plane.x - size, plane.y + i * plane.scale], [plane.x + size, plane.y + i * plane.scale]);
+      drawLine([plane.x + i * plane.scale, plane.y - size], [plane.x + i * plane.scale, plane.y + size]);
+    }
+    context.strokeStyle = "#b7bdb7";
+    context.lineWidth = 1.4;
+    drawArrow([plane.x - size, plane.y], [plane.x + size, plane.y], "#9ba29b", 1.2);
+    drawArrow([plane.x, plane.y + size], [plane.x, plane.y - size], "#9ba29b", 1.2);
+    context.fillStyle = color;
+    context.font = "700 14px system-ui, sans-serif";
+    context.fillText(label, plane.x - size, plane.y - size - 16);
+    context.restore();
+  }
+
+  function drawTransform(left, right, derived) {
+    const a = state.matrix;
+    drawUnitCircle(left);
+    drawImageEllipse(right, a);
+    drawColumns(right, a);
+    drawSingularDirections(left, right, a);
+    drawSolutionGeometry(left, right, derived);
+    drawNullHints(left, right, derived);
+  }
+
+  function drawUnitCircle(plane) {
+    context.save();
+    context.beginPath();
+    context.arc(plane.x, plane.y, plane.scale, 0, Math.PI * 2);
+    context.strokeStyle = colors.circle;
+    context.lineWidth = 2;
+    context.setLineDash([5, 5]);
+    context.stroke();
+    context.setLineDash([]);
+    context.fillStyle = colors.circle;
+    context.font = "12px system-ui, sans-serif";
+    context.fillText("单位圆", plane.x + plane.scale + 8, plane.y - 8);
+    context.restore();
+  }
+
+  function drawImageEllipse(plane, matrix) {
+    const points = [];
+    for (let i = 0; i <= 160; i += 1) {
+      const angle = (Math.PI * 2 * i) / 160;
+      const vector = [Math.cos(angle), Math.sin(angle)];
+      const mapped = multiplyDisplay(matrix, vector);
+      points.push(toScreen(plane, mapped));
+    }
+    context.save();
+    context.beginPath();
+    points.forEach((point, index) => {
+      if (index === 0) context.moveTo(point[0], point[1]);
+      else context.lineTo(point[0], point[1]);
+    });
+    context.closePath();
+    context.strokeStyle = colors.circle;
+    context.lineWidth = 2.4;
+    context.stroke();
+    context.fillStyle = "rgba(135, 145, 61, 0.08)";
+    context.fill();
+    context.restore();
+  }
+
+  function drawColumns(plane, matrix) {
+    const colCount = matrix[0].length;
+    for (let c = 0; c < Math.min(colCount, 3); c += 1) {
+      const vector = matrix.map((row) => row[c]);
+      const display = displayVector(vector);
+      drawVector(plane, display, c === 0 ? colors.output : colors.violet, `Ae${c + 1}`, 2.4);
+    }
+  }
+
+  function drawSingularDirections(left, right, matrix) {
+    if (matrix.length !== 2 || matrix[0].length !== 2) return;
+    const svd = core.svd2x2(matrix);
+    for (let i = 0; i < 2; i += 1) {
+      const v = core.column(svd.V, i);
+      const u = core.column(svd.U, i).map((value) => value * svd.singularValues[i]);
+      drawBidirectional(left, v, colors.violet, `v${i + 1}`, 2.8);
+      drawBidirectional(right, u, colors.violet, `σ${i + 1}u${i + 1}`, 2.8);
+    }
+  }
+
+  function drawSolutionGeometry(left, right, derived) {
+    const xDisplay = displayVector(state.x);
+    const axDisplay = displayVector(core.columnToVector(derived.ax));
+    const bDisplay = displayVector(state.b);
+    const projectionDisplay = displayVector(core.columnToVector(derived.projection));
+    const residualDisplay = displayVector(core.columnToVector(derived.residual));
+    const solutionDisplay = displayVector(core.columnToVector(derived.solution));
+
+    drawVector(left, xDisplay, colors.input, "x", 3);
+    drawVector(right, axDisplay, colors.input, "Ax", 3);
+    drawVector(right, bDisplay, colors.accent, "b", 3);
+    drawVector(right, projectionDisplay, colors.output, "AA⁺b", 3.4);
+    drawFreeVector(right, projectionDisplay, add2(projectionDisplay, residualDisplay), colors.residual, "残差", 3);
+    drawVector(left, solutionDisplay, colors.output, "A⁺b", 3.2);
+  }
+
+  function drawNullHints(left, right, derived) {
+    const singularValues = derived.singularValues;
+    if (state.matrix.length === 2 && state.matrix[0].length === 2 && singularValues[1] <= 1e-7) {
+      const svd = core.svd2x2(state.matrix);
+      drawBidirectional(left, core.column(svd.V, 1), colors.residual, "Null(A)", 2.2, true);
+    }
+    if (state.matrix.length === 3 && state.matrix[0].length === 2) {
+      const nullLeft = leftNullDirection3(state.matrix);
+      drawBidirectional(right, displayVector(nullLeft), colors.residual, "Null(Aᵀ)", 2, true);
+    }
+    if (state.matrix.length === 2 && state.matrix[0].length === 3) {
+      const nullDir = nullDirectionWide(state.matrix);
+      drawBidirectional(left, displayVector(nullDir), colors.residual, "Null(A)", 2, true);
+    }
+  }
+
+  function drawFooterLabels(width, height, derived) {
+    const scenario = activeScenario();
+    const y = height - 24;
+    context.save();
+    context.fillStyle = colors.muted;
+    context.font = "12px system-ui, sans-serif";
+    context.fillText(scenario.description, 18, y);
+    if (derived.warning) {
+      context.fillStyle = colors.residual;
+      context.fillText(derived.warning.slice(0, 86), Math.min(width * 0.45, 520), y);
+    } else {
+      context.fillText(scenarioHint(state.scenario), Math.min(width * 0.45, 520), y);
+    }
+    context.restore();
+  }
+
+  function drawVector(plane, vector, color, label, width = 2) {
+    drawArrow([plane.x, plane.y], toScreen(plane, vector), color, width);
+    labelPoint(toScreen(plane, vector), label, color);
+  }
+
+  function drawFreeVector(plane, fromVector, toVector, color, label, width = 2) {
+    const from = toScreen(plane, fromVector);
+    const to = toScreen(plane, toVector);
+    drawArrow(from, to, color, width);
+    labelPoint(to, label, color);
+  }
+
+  function drawBidirectional(plane, vector, color, label, width = 2, dashed = false) {
+    context.save();
+    if (dashed) context.setLineDash([6, 5]);
+    drawLine(toScreen(plane, scale2(vector, -2.8)), toScreen(plane, scale2(vector, 2.8)), color, width);
+    context.setLineDash([]);
+    labelPoint(toScreen(plane, scale2(vector, 2.2)), label, color);
+    context.restore();
+  }
+
+  function drawArrow(from, to, color, width = 2) {
+    const angle = Math.atan2(to[1] - from[1], to[0] - from[0]);
+    const head = 9;
+    drawLine(from, to, color, width);
+    context.save();
+    context.fillStyle = color;
+    context.beginPath();
+    context.moveTo(to[0], to[1]);
+    context.lineTo(to[0] - head * Math.cos(angle - Math.PI / 6), to[1] - head * Math.sin(angle - Math.PI / 6));
+    context.lineTo(to[0] - head * Math.cos(angle + Math.PI / 6), to[1] - head * Math.sin(angle + Math.PI / 6));
+    context.closePath();
+    context.fill();
+    context.restore();
+  }
+
+  function drawLine(from, to, color = colors.grid, width = 1) {
+    context.save();
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.beginPath();
+    context.moveTo(from[0], from[1]);
+    context.lineTo(to[0], to[1]);
+    context.stroke();
+    context.restore();
+  }
+
+  function labelPoint(point, label, color) {
+    context.save();
+    context.fillStyle = color;
+    context.font = "700 12px system-ui, sans-serif";
+    context.fillText(label, point[0] + 7, point[1] - 7);
+    context.restore();
+  }
+
+  function toScreen(plane, vector) {
+    return [plane.x + vector[0] * plane.scale, plane.y - vector[1] * plane.scale];
+  }
+
+  function displayVector(vector) {
+    return [vector[0] || 0, vector[1] || 0];
+  }
+
+  function multiplyDisplay(matrix, vector) {
+    const padded = vector.slice();
+    while (padded.length < matrix[0].length) padded.push(0);
+    return displayVector(core.columnToVector(core.multiply(matrix, core.vectorToColumn(padded))));
+  }
+
+  function estimateSingularValues(matrix) {
+    if (matrix.length === 2 && matrix[0].length === 2) {
+      return core.svd2x2(matrix).singularValues;
+    }
+    const gram = matrix.length >= matrix[0].length
+      ? core.multiply(core.transpose(matrix), matrix)
+      : core.multiply(matrix, core.transpose(matrix));
+    if (gram.length === 2 && gram[0].length === 2) {
+      return core.svd2x2(gram).singularValues.map((value) => Math.sqrt(Math.max(value, 0)));
+    }
+    return [];
+  }
+
+  function leftNullDirection3(matrix) {
+    const c1 = matrix.map((row) => row[0]);
+    const c2 = matrix.map((row) => row[1]);
+    return core.normalize([
+      c1[1] * c2[2] - c1[2] * c2[1],
+      c1[2] * c2[0] - c1[0] * c2[2],
+      c1[0] * c2[1] - c1[1] * c2[0]
+    ]);
+  }
+
+  function nullDirectionWide(matrix) {
+    const r1 = matrix[0];
+    const r2 = matrix[1];
+    return core.normalize([
+      r1[1] * r2[2] - r1[2] * r2[1],
+      r1[2] * r2[0] - r1[0] * r2[2],
+      r1[0] * r2[1] - r1[1] * r2[0]
+    ]);
+  }
+
+  function matrixLabels(matrix) {
+    const labels = [];
+    for (let r = 0; r < matrix.length; r += 1) {
+      for (let c = 0; c < matrix[r].length; c += 1) {
+        labels.push(`a${r + 1}${c + 1}`);
+      }
+    }
+    return labels;
+  }
+
+  function flattenMatrix(matrix) {
+    return matrix.flatMap((row) => row);
+  }
+
+  function formatNumber(value, digits = 3) {
+    if (!Number.isFinite(value)) return "NaN";
+    return core.clean(value).toFixed(digits).replace(/\.?0+$/, "");
+  }
+
+  function formatMatrix(matrix) {
+    return core.roundMatrix(matrix, 3)
+      .map((row) => `[${row.map((value) => formatNumber(value, 3).padStart(7, " ")).join(" ")}]`)
+      .join("\n");
+  }
+
+  function add2(a, b) {
+    return [a[0] + b[0], a[1] + b[1]];
+  }
+
+  function scale2(vector, factor) {
+    return [vector[0] * factor, vector[1] * factor];
+  }
+
+  setup();
+})();
+
+  </script>
+</body>
+</html>

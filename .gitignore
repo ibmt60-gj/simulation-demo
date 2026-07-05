@@ -1,0 +1,14 @@
+.DS_Store
+
+# Dependency and tool caches
+node_modules/
+.wrangler/
+.wrangler-logs/
+
+# Generated deployment output
+# Keep dist-cloudflare/ in git for this project, because the repository also
+# tracks the ready-to-upload Cloudflare Pages output.
+
+# Generated packages
+# Keep release zip packages and portable folders in git. They are part of the
+# project's deliverables for uploading and copying to other computers.

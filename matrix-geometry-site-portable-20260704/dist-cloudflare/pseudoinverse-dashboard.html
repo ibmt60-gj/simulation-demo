@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Moore-Penrose 伪逆几何看板</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Interactive linear algebra</p>
+          <h1>Moore-Penrose 伪逆</h1>
+          <p class="lede">
+            把 <strong>A<sup>+</sup>b</strong> 看成两个几何动作：先把 b 投影到 A 的列空间，再在所有能映到这个投影的 x 中挑一个长度最短的。
+          </p>
+          <a class="dashboard-home-link" href="index.html">返回矩阵学习主页</a>
+        </div>
+        <div class="hero-formula" aria-label="伪逆核心公式">
+          <span>x<sup>*</sup> = A<sup>+</sup>b</span>
+          <small>另见 <a href="role-dual-dashboard.html">角色向量 r / 对偶基 u 看板</a>。</small>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel controls-panel">
+          <div class="panel-head">
+            <h2>参数</h2>
+            <div class="rank-pill" id="rankPill">rank 2</div>
+          </div>
+
+          <div class="preset-row" aria-label="场景预设">
+            <button class="icon-button active" data-preset="full" title="满秩：伪逆就是普通逆">⟂</button>
+            <button class="icon-button" data-preset="rank1" title="秩 1：先投影到一条线">∥</button>
+            <button class="icon-button" data-preset="wide" title="多解：选择最短输入">⌁</button>
+            <button class="icon-button" data-preset="zero" title="零矩阵：所有信息消失">0</button>
+          </div>
+
+          <div class="matrix-editor">
+            <h3>A 矩阵</h3>
+            <div class="matrix-grid" id="matrixInputs"></div>
+          </div>
+
+          <div class="vector-editor">
+            <h3>目标向量 b</h3>
+            <div class="slider-line">
+              <label for="bx">b<sub>1</sub></label>
+              <input id="bx" type="range" min="-3" max="3" step="0.05" value="2.2" />
+              <output id="bxOut">2.20</output>
+            </div>
+            <div class="slider-line">
+              <label for="by">b<sub>2</sub></label>
+              <input id="by" type="range" min="-3" max="3" step="0.05" value="1.3" />
+              <output id="byOut">1.30</output>
+            </div>
+          </div>
+
+          <div class="readout">
+            <h3>当前计算</h3>
+            <dl>
+              <div>
+                <dt>A<sup>+</sup></dt>
+                <dd id="pinvText"></dd>
+              </div>
+              <div>
+                <dt>x<sup>*</sup></dt>
+                <dd id="xText"></dd>
+              </div>
+              <div>
+                <dt>Ax<sup>*</sup></dt>
+                <dd id="pText"></dd>
+              </div>
+              <div>
+                <dt>残差</dt>
+                <dd id="rText"></dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+
+        <section class="visual-stage">
+          <div class="canvas-grid">
+            <article class="viz-card">
+              <div class="viz-head">
+                <h2>输入空间 x</h2>
+                <span id="inputCaption">x* 是唯一解</span>
+              </div>
+              <canvas id="domainCanvas" width="720" height="560" aria-label="输入空间几何图"></canvas>
+            </article>
+
+            <article class="viz-card">
+              <div class="viz-head">
+                <h2>输出空间 Ax</h2>
+                <span id="outputCaption">b 位于列空间内</span>
+              </div>
+              <canvas id="rangeCanvas" width="720" height="560" aria-label="输出空间几何图"></canvas>
+            </article>
+          </div>
+
+          <section class="explanation-band">
+            <div>
+              <h2 id="storyTitle">伪逆在做什么？</h2>
+              <p id="storyText"></p>
+            </div>
+            <div class="identity-list">
+              <div><span>A A<sup>+</sup>b</span><small>b 在列空间上的正交投影</small></div>
+              <div><span>A<sup>+</sup>A x</span><small>x 在行空间上的正交投影</small></div>
+              <div><span>r = b - A A<sup>+</sup>b</span><small>残差垂直于列空间</small></div>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>

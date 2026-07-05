@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>矩阵计算空间意义学习站</title>
+    <link rel="stylesheet" href="home.css" />
+  </head>
+  <body>
+    <main class="site-shell">
+      <header class="site-top" aria-label="站点导航">
+        <a class="brand" href="index.html" aria-label="矩阵计算空间意义学习站">
+          <span class="brand-mark">A</span>
+          <span>
+            <strong>Matrix Geometry Studio</strong>
+            <small>矩阵计算空间意义学习站</small>
+          </span>
+        </a>
+        <nav class="quick-nav" aria-label="看板快速入口">
+          <a href="pseudoinverse-dashboard.html">伪逆</a>
+          <a href="role-dual-dashboard.html">r / u</a>
+          <a href="svd-pseudoinverse-dashboard-standalone.html">SVD</a>
+        </nav>
+      </header>
+
+      <section class="hero" aria-label="主页工作台">
+        <section class="hero-copy">
+          <p class="eyebrow">Linear algebra in motion</p>
+          <h1>Jing's 矩阵乐园</h1>
+          <p class="lead">
+            矩阵不只是数字表。它会旋转、拉伸、压缩空间，也会决定哪些信息能被保留、哪些方向会消失。
+          </p>
+
+          <div class="launch-panel" aria-label="看板入口">
+            <div class="panel-label">
+              <span>Interactive boards</span>
+              <small>三块看板，从几何直觉进入具体计算</small>
+            </div>
+            <a class="action-link strong" href="pseudoinverse-dashboard.html">
+              <b>01</b>
+              <span>进入伪逆空间</span>
+              <small>投影、最小二乘、最短解</small>
+            </a>
+            <a class="action-link" href="role-dual-dashboard.html">
+              <b>02</b>
+              <span>观察角色解耦</span>
+              <small>职责重叠、解耦、正则化</small>
+            </a>
+            <a class="action-link" href="svd-pseudoinverse-dashboard-standalone.html">
+              <b>03</b>
+              <span>拆开 SVD 机器</span>
+              <small>奇异方向、奇异值、不可逆方向</small>
+            </a>
+          </div>
+        </section>
+
+        <section class="transform-lab" aria-label="矩阵空间变换预览">
+          <div class="lab-head">
+            <div>
+              <p class="panel-kicker">Live geometry</p>
+              <h2 id="conceptTitle">线性变换</h2>
+            </div>
+            <div class="formula-stack" aria-label="矩阵作用公式">
+              <span class="formula-label">A =</span>
+              <div class="mini-matrix" aria-label="当前矩阵 A">
+                <span>1.2</span><span>0.4</span><span>-0.3</span><span>1.0</span>
+              </div>
+              <span class="formula-arrow">→</span>
+              <span id="conceptFormula">A x</span>
+            </div>
+          </div>
+          <canvas id="spaceCanvas" width="960" height="444" aria-label="二维空间中的矩阵几何图"></canvas>
+          <p id="conceptText" class="concept-text"></p>
+        </section>
+      </section>
+
+      <section class="concept-board" aria-label="矩阵概念地图">
+        <aside class="concept-menu">
+          <div class="section-title">
+            <p class="panel-kicker">Concept map</p>
+            <h2>概念地图</h2>
+          </div>
+          <button class="concept-tab active" data-concept="transform">
+            <span>线性变换</span>
+            <small>矩阵让网格旋转、拉伸、剪切</small>
+          </button>
+          <button class="concept-tab" data-concept="rank">
+            <span>秩与列空间</span>
+            <small>输出能覆盖几维空间</small>
+          </button>
+          <button class="concept-tab" data-concept="projection">
+            <span>投影与最小二乘</span>
+            <small>找离目标最近的可达点</small>
+          </button>
+          <button class="concept-tab" data-concept="eigen">
+            <span>特征向量</span>
+            <small>方向不变，只改变长度</small>
+          </button>
+          <button class="concept-tab" data-concept="pseudoinverse">
+            <span>伪逆</span>
+            <small>不可逆时仍然给出最合理的反解</small>
+          </button>
+        </aside>
+
+        <section class="learning-path">
+          <div class="section-head">
+            <div>
+              <p class="panel-kicker">Reading path</p>
+              <h2>从直觉到计算</h2>
+            </div>
+          </div>
+          <div class="path-grid">
+            <article>
+              <span class="step">01</span>
+              <h3>先看空间动作</h3>
+              <p>把矩阵理解成对坐标网格和向量箭头的整体改造。</p>
+            </article>
+            <article>
+              <span class="step">02</span>
+              <h3>再看信息损失</h3>
+              <p>秩下降时，平面会被压成线或点，普通逆不再存在。</p>
+            </article>
+            <article>
+              <span class="step">03</span>
+              <h3>最后看最优反解</h3>
+              <p>伪逆用“先投影、再选最短”的规则，在不可逆时保持可解释。</p>
+            </article>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script src="home.js"></script>
+  </body>
+</html>

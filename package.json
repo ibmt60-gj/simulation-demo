@@ -1,0 +1,10 @@
+{
+  "name": "matrix-geometry-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "./deploy-cloudflare.sh build",
+    "deploy": "npm run build && wrangler pages deploy dist-cloudflare --project-name=mycv --branch=main",
+    "deploy:npx": "npm run build && npx wrangler pages deploy dist-cloudflare --project-name=mycv --branch=main"
+  }
+}

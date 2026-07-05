@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>角色向量 r 与对偶基 u 交互式看板</title>
+    <link rel="stylesheet" href="role-dual-dashboard.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">Emergency plan vectorization</p>
+          <h1>角色向量 r 与对偶基 u</h1>
+          <p class="lead">
+            基于附件中的 TPR 预案计算思路：r 是部门职责的语义画像，u 是由伪逆/正则化伪逆构造的识别边界。
+            看板用同一组态势 q 对比“直接匹配”和“对偶解耦”的差异。
+          </p>
+          <a class="dashboard-home-link" href="index.html">返回矩阵学习主页</a>
+        </div>
+        <div class="formula-card">
+          <span>U<sub>λ</sub> = R(R<sup>T</sup>R + λI)<sup>-1</sup></span>
+          <small>另见 <a href="pseudoinverse-dashboard.html">通用伪逆看板</a>。λ=0 时追求硬解耦；λ&gt;0 时牺牲部分分离度换取稳定性。</small>
+        </div>
+      </section>
+
+      <section class="dashboard">
+        <aside class="panel control-panel">
+          <div class="panel-title">
+            <h2>调节器</h2>
+            <span id="modeTag">防汛-电力</span>
+          </div>
+
+          <div class="button-grid">
+            <button class="preset active" data-preset="rain">雨洪 + 电网</button>
+            <button class="preset" data-preset="chemical">水务 + 环保</button>
+            <button class="preset" data-preset="orthogonal">清晰分工</button>
+            <button class="preset" data-preset="parallel">高度重叠</button>
+          </div>
+
+          <div class="slider-card">
+            <h3>算法裁量权</h3>
+            <label>
+              <span>正则化 λ <output id="lambdaOut">0.000</output></span>
+              <input id="lambda" type="range" min="0" max="0.4" step="0.005" value="0" />
+            </label>
+            <label>
+              <span>Softmax 温度 τ <output id="tauOut">0.50</output></span>
+              <input id="tau" type="range" min="0.05" max="1.2" step="0.01" value="0.5" />
+            </label>
+          </div>
+
+          <div class="vector-editor">
+            <h3>态势向量 q</h3>
+            <div id="qSliders"></div>
+          </div>
+
+          <div class="vector-editor">
+            <h3>角色矩阵 R = [r₁ r₂]</h3>
+            <div id="rSliders"></div>
+          </div>
+        </aside>
+
+        <section class="main-grid">
+          <article class="panel canvas-panel">
+            <div class="panel-title">
+              <h2>几何视图</h2>
+              <span id="conditionText">condition: --</span>
+            </div>
+            <canvas id="geometryCanvas" width="960" height="620" aria-label="角色向量与对偶基几何图"></canvas>
+          </article>
+
+          <article class="panel activation-panel">
+            <div class="panel-title">
+              <h2>激活对比</h2>
+              <span id="winnerText">主责：--</span>
+            </div>
+            <div class="bars">
+              <div class="bar-row">
+                <div class="bar-label">直接用 rᵀq</div>
+                <div class="bar-track"><div id="rawBar1" class="bar raw"></div><div id="rawBar2" class="bar raw alt"></div></div>
+                <div id="rawText" class="bar-value"></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">对偶用 uᵀq</div>
+                <div class="bar-track"><div id="dualBar1" class="bar dual"></div><div id="dualBar2" class="bar dual alt"></div></div>
+                <div id="dualText" class="bar-value"></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label">Softmax 后</div>
+                <div class="bar-track"><div id="softBar1" class="bar soft"></div><div id="softBar2" class="bar soft alt"></div></div>
+                <div id="softText" class="bar-value"></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel matrix-panel">
+            <div class="panel-title">
+              <h2>数值关系</h2>
+              <span id="orthText">UᵀR ≈ I</span>
+            </div>
+            <div class="matrix-grid">
+              <div>
+                <h3>RᵀR：职责重叠</h3>
+                <pre id="gramText"></pre>
+              </div>
+              <div>
+                <h3>U：对偶基</h3>
+                <pre id="uText"></pre>
+              </div>
+              <div>
+                <h3>UᵀR：解耦检验</h3>
+                <pre id="dualCheckText"></pre>
+              </div>
+              <div>
+                <h3>范数与串扰</h3>
+                <pre id="metricText"></pre>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel story-panel">
+            <h2 id="storyTitle">r 与 u 的差异和联系</h2>
+            <p id="storyText"></p>
+            <div class="note-grid">
+              <div>
+                <strong>r：职责画像</strong>
+                <span>正向表达部门“关注哪些灾害特征”，越相似越容易串扰。</span>
+              </div>
+              <div>
+                <strong>u：识别边界</strong>
+                <span>为了满足 uᵢᵀrⱼ≈δᵢⱼ，常出现负权重，用来抵消重叠部分。</span>
+              </div>
+              <div>
+                <strong>λ：冗余容忍</strong>
+                <span>λ 越大，u 越温和稳定，但解耦不再那么“硬”。</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </section>
+    </main>
+    <script src="role-dual-dashboard.js"></script>
+  </body>
+</html>
