@@ -22,6 +22,22 @@ When working in this repository, preserve this dual purpose:
 2. Design and add new matrix-concept dashboards when requested.
 3. Keep the publishable and portable artifacts consistent when the user explicitly asks to package or publish.
 
+## Execution ownership
+
+Operations should be performed by the agent whenever possible.
+
+Do not ask the user to run terminal commands as the first response when the agent can reasonably execute the operation. This applies to Git, file edits, builds, tests, packaging, local previews, deployments, dependency installation, and diagnostics.
+
+When an operation is blocked by sandbox, filesystem, network, GUI, Git metadata, package installation, build, or deployment restrictions:
+
+- The agent should actively request the needed permission or escalation.
+- The agent should continue after permission is granted.
+- The agent should only ask the user to run commands manually when permission cannot be requested, the system rejects the escalation, or the action requires user-only credentials or approval.
+
+Ask the user to intervene only when required for passwords, tokens, verification codes, passkeys, browser sign-in, account authorization, external side-effect confirmation, or subjective choices.
+
+Core rule: the agent owns execution; the user owns credentials, approvals, and subjective decisions.
+
 When designing a new dashboard:
 
 - Start from the mathematical concept and the user's learning goal, not from the UI layout.
