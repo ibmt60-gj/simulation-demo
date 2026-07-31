@@ -9,9 +9,9 @@
   --paper:#e2e6ea;
   --card:#eef1f3;
   --card-2:#e7eaee;
-  --ink:#12171c;
-  --ink-2:#59636d;
-  --ink-3:#8a949d;
+  --ink:#050505;
+  --ink-2:#050505;
+  --ink-3:#050505;
   --rule:#c2cad1;
   --rule-2:#d5dce1;
 
@@ -32,8 +32,10 @@ body{
   background:var(--paper);color:var(--ink);
   font-family:var(--cjk);font-size:14px;line-height:1.68;
   padding:0 0 72px;
-  -webkit-font-smoothing:antialiased;
+  -webkit-font-smoothing:auto;
 }
+body *{font-weight:700!important}
+svg text,svg tspan{font-weight:700!important}
 .wrap{max-width:1280px;margin:0 auto;padding:0 22px}
 .m{font-family:var(--math);font-style:italic}
 .m.up{font-style:normal}
@@ -545,7 +547,7 @@ function renderIn(C){
     g.push(`<circle cx="${F2(e[0])}" cy="${F2(e[1])}" r="9" fill="none" stroke="#0b7a5f" stroke-width="1.6" stroke-dasharray="3 3"/>`);
     g.push(`<text x="${F2(CX+d[0]*(Redge-26))}" y="${F2(CY+d[1]*(Redge-26))}" text-anchor="middle" fill="#c2261a" font-family="ui-monospace,monospace" font-size="10.5" font-weight="600">x⋆ 在画面外</text>`);
     g.push(tx([12,VW-30],`‖x⋆‖ = ${norm(C.xs).toExponential(2)}，比画布尺度大 ${(norm(C.xs)/EXT).toExponential(1)} 倍`,"#c2261a",0,0,10.5,600));
-    g.push(tx([12,VW-16],"σ 太小而没被 rcond 截断——试着把 rcond 拉大","#59636d",0,0,10));
+    g.push(tx([12,VW-16],"σ 太小而没被 rcond 截断——试着把 rcond 拉大","#050505",0,0,10));
   }
 
   // 你的 x（可拖）
@@ -631,12 +633,12 @@ function trackBox(x,y,vals,labels,opts){
       if(w>0.5)g.push(`<rect x="${F2(v>=0?cx:cx-w)}" y="${F2(yy-6)}" width="${F2(w)}" height="12" fill="${c}" opacity=".85"/>`);
       else g.push(`<circle cx="${F2(cx)}" cy="${F2(yy)}" r="1.8" fill="${c}"/>`);
     }
-    g.push(tx([x+5,yy],labels[i],"#8a949d",0,3.5,9));
+    g.push(tx([x+5,yy],labels[i],"#050505",0,3.5,9));
     g.push(R(x+W-5,yy+3.5,
       st==="struct"?"结构 0":(st==="dead"?"填 0":fmtShort(v)),
-      st==="dead"?"#c2261a":"#59636d",9,st==="dead"?600:0));
+      st==="dead"?"#c2261a":"#050505",9,st==="dead"?600:0));
   });
-  g.push(R(x+W-5,y+H-5,"量程 "+(mx>0?fmtShort(mx):"0"),"#8a949d",8.5,0));
+  g.push(R(x+W-5,y+H-5,"量程 "+(mx>0?fmtShort(mx):"0"),"#050505",8.5,0));
   return g.join("");
 }
 function opBadge(cx,y,sym,note,color,warn){
@@ -645,7 +647,7 @@ function opBadge(cx,y,sym,note,color,warn){
   g.push(`<line x1="${cx-30}" y1="${y+40}" x2="${cx+24}" y2="${y+40}" stroke="${color}" stroke-width="1.4"/>`);
   g.push(`<polygon points="${cx+30},${y+40} ${cx+22},${y+36} ${cx+22},${y+44}" fill="${color}"/>`);
   (note||"").split("|").forEach((t,i)=>{
-    g.push(`<text x="${cx}" y="${y+56+i*13}" text-anchor="middle" fill="${warn?"#c2261a":"#8a949d"}" font-family="ui-monospace,monospace" font-size="9">${t}</text>`);
+    g.push(`<text x="${cx}" y="${y+56+i*13}" text-anchor="middle" fill="${warn?"#c2261a":"#050505"}" font-family="ui-monospace,monospace" font-size="9">${t}</text>`);
   });
   return g.join("");
 }

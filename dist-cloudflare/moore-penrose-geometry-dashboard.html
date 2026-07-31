@@ -11,9 +11,9 @@
   --panel-2:#e7eaee;
   --rule:#c2cad1;
   --rule-soft:#d5dce1;
-  --ink:#12171c;
-  --dim:#59636d;
-  --dimmer:#8a949d;
+  --ink:#050505;
+  --dim:#050505;
+  --dimmer:#050505;
 
   /* 四个基本子空间：颜色即图例，全站一致 */
   --c-col:#b85e00;   /* 列空间 col(A) */
@@ -41,6 +41,8 @@ body{
   background-size:56px 56px;
   background-position:-1px -1px;
 }
+body *{font-weight:700!important}
+svg text,svg tspan{font-weight:700!important}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 
 /* ---------- 页头 ---------- */
@@ -620,7 +622,7 @@ function axes(dim,cam){
   for(let i=0;i<dim;i++){
     const e=new Array(dim).fill(0);e[i]=1;
     g.push(line(proj(scl(e,-R),dim,cam),proj(scl(e,R),dim,cam),"#c2cad1",1));
-    g.push(label(proj(scl(e,R),dim,cam),names[i],"#8a949d",4,-3,9.5));
+    g.push(label(proj(scl(e,R),dim,cam),names[i],"#050505",4,-3,9.5));
     for(let t=-2;t<=2;t++){ if(!t)continue;
       const p=proj(scl(e,t),dim,cam);
       g.push(`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.1" fill="#aab5be"/>`);
@@ -693,7 +695,7 @@ function renderOut(C){
   if(S.predict&&S.guess){
     const pg=proj(S.guess,dim,cam);
     g.push(`<circle cx="${pg[0].toFixed(2)}" cy="${pg[1].toFixed(2)}" r="5" fill="none" stroke="#12171c" stroke-width="1.4" stroke-dasharray="3 3"/>`);
-    g.push(label(pg,"你的猜测","#59636d",9,4,9.5));
+    g.push(label(pg,"你的猜测","#050505",9,4,9.5));
   }
 
   // b（可拖）
@@ -786,10 +788,10 @@ function renderSpec(C){
   for(let e=DEC_HI;e>=DEC_LO;e-=3){
     const y=mid-((e-DEC_LO)/SPAN)*half;
     g.push(line([pad-14,y],[W-16,y],"#d5dce1",.8));
-    g.push(label([W-14,y],"1e"+e,"#7d8993",0,3,8.5));
+    g.push(label([W-14,y],"1e"+e,"#050505",0,3,8.5));
     const y2=mid+((e-DEC_LO)/SPAN)*half;
     g.push(line([pad-14,y2],[W-16,y2],"#d5dce1",.8));
-    g.push(label([W-14,y2],"1e"+e,"#7d8993",0,3,8.5));
+    g.push(label([W-14,y2],"1e"+e,"#050505",0,3,8.5));
   }
   // 中轴
   g.push(line([pad-16,mid],[W-16,mid],"#aab5be",1.2));
@@ -821,10 +823,10 @@ function renderSpec(C){
         g.push(label([cx,yb+30],"冲出图外","#b42318",-24,0,9.5));
       }
     }else{
-      g.push(label([cx,mid+22],"已截断","#7d8993",-17,0,9.5));
+      g.push(label([cx,mid+22],"已截断","#050505",-17,0,9.5));
     }
-    g.push(label([cx,mid],`σ${i+1}`,kept?"#12171c":"#7d8993",-8,-half-8,11));
-    g.push(label([cx,mid],s>0?s.toExponential(1):"0","#59636d",-15,-half-22,9.5));
+    g.push(label([cx,mid],`σ${i+1}`,"#050505",-8,-half-8,11));
+    g.push(label([cx,mid],s>0?s.toExponential(1):"0","#050505",-15,-half-22,9.5));
   });
   return g.join("");
 }
