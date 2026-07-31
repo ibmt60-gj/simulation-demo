@@ -29,10 +29,18 @@ build_site() {
     role-dual-dashboard.css \
     role-dual-dashboard.js \
     svd-pseudoinverse-dashboard-standalone.html \
+    vector-space-learning-lab-page.html \
+    dual-space-learning-lab-page.html \
+    moore-penrose-geometry-dashboard.html \
+    svd-pseudoinverse-pipeline-dashboard.html \
     dist-cloudflare/
   cp pseudoinverse-dashboard.html dist-cloudflare/pseudoinverse-dashboard
   cp role-dual-dashboard.html dist-cloudflare/role-dual-dashboard
   cp svd-pseudoinverse-dashboard-standalone.html dist-cloudflare/svd-pseudoinverse-dashboard
+  cp vector-space-learning-lab-page.html dist-cloudflare/vector-space-learning-lab
+  cp dual-space-learning-lab-page.html dist-cloudflare/dual-space-learning-lab
+  cp moore-penrose-geometry-dashboard.html dist-cloudflare/moore-penrose-geometry
+  cp svd-pseudoinverse-pipeline-dashboard.html dist-cloudflare/svd-pseudoinverse-pipeline
   cat > dist-cloudflare/_headers <<'HEADERS'
 /pseudoinverse-dashboard
   Content-Type: text/html; charset=utf-8
@@ -42,11 +50,27 @@ build_site() {
 
 /svd-pseudoinverse-dashboard
   Content-Type: text/html; charset=utf-8
+
+/vector-space-learning-lab
+  Content-Type: text/html; charset=utf-8
+
+/dual-space-learning-lab
+  Content-Type: text/html; charset=utf-8
+
+/moore-penrose-geometry
+  Content-Type: text/html; charset=utf-8
+
+/svd-pseudoinverse-pipeline
+  Content-Type: text/html; charset=utf-8
 HEADERS
   cat > dist-cloudflare/_redirects <<'REDIRECTS'
 /pseudoinverse-dashboard.html /pseudoinverse-dashboard 301
 /role-dual-dashboard.html /role-dual-dashboard 301
 /svd-pseudoinverse-dashboard-standalone.html /svd-pseudoinverse-dashboard 301
+/vector-space-learning-lab-page.html /vector-space-learning-lab 301
+/dual-space-learning-lab-page.html /dual-space-learning-lab 301
+/moore-penrose-geometry-dashboard.html /moore-penrose-geometry 301
+/svd-pseudoinverse-pipeline-dashboard.html /svd-pseudoinverse-pipeline 301
 /pseudoinverse-dashboard-standalone.html /pseudoinverse-dashboard 302
 /role-dual-dashboard-standalone.html /role-dual-dashboard 302
 REDIRECTS

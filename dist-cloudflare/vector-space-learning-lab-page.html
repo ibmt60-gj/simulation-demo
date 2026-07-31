@@ -1,0 +1,1654 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>向量空间概念交互学习看板</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;min-height:100vh;padding:1rem;background:inherit}.page-nav{width:100%;max-width:736px;margin:0 auto .75rem}.back-home{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid light-dark(rgb(26 28 31 / 12%),rgb(255 255 255 / 14%));border-radius:10px;color:light-dark(rgb(35 105 171),rgb(131 195 255));background:light-dark(rgb(255 255 255 / 92%),rgb(45 45 45 / 92%));font:600 14px/1.2 -apple-system,system-ui,"Segoe UI",sans-serif;text-decoration:none}.back-home:hover,.back-home:focus-visible{background:light-dark(rgb(229 242 255),rgb(13 39 63));outline:none}iframe{display:block;width:100%;max-width:736px;height:calc(100vh - 5.5rem);margin:0 auto;border:0}</style>
+</head>
+<body>
+<header class="page-nav"><a class="back-home" href="index.html">← 返回矩阵学习主页</a></header>
+<iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="向量空间概念交互学习看板" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;向量空间概念交互学习看板&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(--background) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: light-dark(rgb(255 255 255), rgb(24 24 24));
+  --foreground: light-dark(rgb(26 28 31), rgb(255 255 255));
+  --card: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --card-foreground: var(--foreground);
+  --popover: light-dark(rgb(255 255 255), rgb(45 45 45));
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --primary-foreground: light-dark(rgb(255 255 255), rgb(13 13 13));
+  --secondary: light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%));
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: light-dark(
+    rgb(26 28 31 / 49.4%),
+    rgb(255 255 255 / 49.8%)
+  );
+  --accent: light-dark(rgb(229 242 255), rgb(13 39 63));
+  --accent-foreground: var(--primary);
+  --destructive: light-dark(rgb(226 85 7), rgb(255 133 73));
+  --border: light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%));
+  --input: light-dark(
+    rgb(26 28 31 / 11.8%),
+    color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+  );
+  --ring: light-dark(rgb(51 156 255), rgb(131 195 255 / 76%));
+  --font-size-base: 14px;
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans: -apple-system, system-ui, &quot;Segoe UI&quot;, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 430;
+  --font-weight-medium: 500;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --radius: 12.5px;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+  --color-background-primary: var(--background);
+  --color-text-primary: var(--foreground);
+  --color-border-secondary: var(--border);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html &gt; body {
+  margin: 0;
+  padding: 5px;
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-normal);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: pointer;
+  font-weight: var(--viz-font-weight-medium);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--font-weight-medium);
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: superellipse(1.5);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+#widget &gt; :not(.card) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: none;
+  font-size: var(--font-size-tooltip);
+  line-height: var(--line-height-tooltip);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.viz-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: var(--font-weight-medium);
+}
+
+small,
+.text-small,
+.viz-badge {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+.btn {
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn-primary {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: padding-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: padding-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  padding: 0;
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  min-height: 26px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: 28px;
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: superellipse(1.5);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 72px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 32px 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+    linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 10px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-check {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  border-color: var(--input);
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 2px solid var(--primary);
+  background:
+    radial-gradient(circle, var(--primary-foreground) 0 2.5px, transparent 3px),
+    var(--primary);
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--primary);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: 0;
+  accent-color: var(--primary);
+  background: linear-gradient(
+      color-mix(in srgb, var(--foreground) 7%, transparent),
+      color-mix(in srgb, var(--foreground) 7%, transparent)
+    )
+    center / 100% 2px no-repeat;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+    [aria-pressed=&quot;true&quot;],
+    [aria-selected=&quot;true&quot;],
+    .is-selected
+  ) {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;vector-space-learning-lab&quot; class=&quot;vsl-lab&quot; aria-label=&quot;向量空间概念学习看板&quot;&gt;
+  &lt;style&gt;
+    #vector-space-learning-lab {
+      color: var(--foreground);
+      display: grid;
+      gap: 1rem;
+      width: 100%;
+      --vsl-faint: color-mix(in srgb, var(--foreground) 10%, transparent);
+      --vsl-soft: color-mix(in srgb, var(--viz-series-1) 14%, transparent);
+      --vsl-soft-2: color-mix(in srgb, var(--viz-series-2) 14%, transparent);
+      --vsl-soft-3: color-mix(in srgb, var(--viz-series-3) 14%, transparent);
+      --vsl-strong: color-mix(in srgb, var(--foreground) 72%, transparent);
+    }
+
+    #vector-space-learning-lab .vsl-controls {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      justify-content: space-between;
+    }
+
+    #vector-space-learning-lab .vsl-buttons,
+    #vector-space-learning-lab .vsl-vector-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+
+    #vector-space-learning-lab .vsl-main {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: minmax(0, 1.15fr) minmax(15rem, .85fr);
+      align-items: start;
+    }
+
+    #vector-space-learning-lab .vsl-plot-wrap {
+      display: grid;
+      gap: .5rem;
+      min-width: 0;
+    }
+
+    #vector-space-learning-lab .vsl-plane {
+      display: block;
+      height: auto;
+      touch-action: none;
+      width: 100%;
+    }
+
+    #vector-space-learning-lab .vsl-axis,
+    #vector-space-learning-lab .vsl-grid-line {
+      stroke: var(--vsl-faint);
+      stroke-width: 1;
+    }
+
+    #vector-space-learning-lab .vsl-axis {
+      stroke: color-mix(in srgb, var(--foreground) 24%, transparent);
+    }
+
+    #vector-space-learning-lab .vsl-span-plane {
+      fill: var(--vsl-soft);
+      stroke: color-mix(in srgb, var(--viz-series-1) 52%, transparent);
+      stroke-width: 1.5;
+    }
+
+    #vector-space-learning-lab .vsl-span-line {
+      stroke: color-mix(in srgb, var(--viz-series-2) 68%, transparent);
+      stroke-linecap: round;
+      stroke-width: 7;
+    }
+
+    #vector-space-learning-lab .vsl-zero-ring {
+      fill: var(--vsl-soft-3);
+      stroke: var(--viz-series-3);
+      stroke-width: 2;
+    }
+
+    #vector-space-learning-lab .vsl-arrow {
+      fill: none;
+      stroke-linecap: round;
+      stroke-width: 4;
+    }
+
+    #vector-space-learning-lab .vsl-v1 {
+      stroke: var(--viz-series-1);
+    }
+
+    #vector-space-learning-lab .vsl-v2 {
+      stroke: var(--viz-series-2);
+    }
+
+    #vector-space-learning-lab .vsl-v3 {
+      stroke: var(--viz-series-3);
+    }
+
+    #vector-space-learning-lab .vsl-handle {
+      cursor: grab;
+      stroke: var(--background);
+      stroke-width: 2;
+    }
+
+    #vector-space-learning-lab .vsl-handle:active {
+      cursor: grabbing;
+    }
+
+    #vector-space-learning-lab .vsl-label {
+      fill: var(--foreground);
+      font-weight: 500;
+    }
+
+    #vector-space-learning-lab .vsl-small {
+      fill: var(--muted-foreground);
+    }
+
+    #vector-space-learning-lab .vsl-stats {
+      display: grid;
+      gap: .75rem;
+    }
+
+    #vector-space-learning-lab .vsl-summary {
+      display: grid;
+      gap: .45rem;
+    }
+
+    #vector-space-learning-lab .vsl-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+    }
+
+    #vector-space-learning-lab .vsl-chip {
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted-foreground);
+      padding: .2rem .55rem;
+    }
+
+    #vector-space-learning-lab .vsl-chip.is-hot {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    #vector-space-learning-lab .vsl-path {
+      display: grid;
+      gap: .45rem;
+    }
+
+    #vector-space-learning-lab .vsl-step {
+      align-items: start;
+      display: grid;
+      gap: .45rem;
+      grid-template-columns: 1.2rem minmax(0, 1fr);
+    }
+
+    #vector-space-learning-lab .vsl-step-dot {
+      align-items: center;
+      background: var(--muted);
+      border-radius: 50%;
+      color: var(--muted-foreground);
+      display: inline-flex;
+      height: 1.15rem;
+      justify-content: center;
+      margin-top: .1rem;
+      width: 1.15rem;
+    }
+
+    #vector-space-learning-lab .vsl-step.is-active .vsl-step-dot {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    #vector-space-learning-lab .vsl-readout {
+      min-height: 2.6rem;
+    }
+
+    #vector-space-learning-lab .vsl-vector-table {
+      display: grid;
+      gap: .45rem;
+    }
+
+    #vector-space-learning-lab .vsl-vector-row {
+      align-items: center;
+      display: grid;
+      gap: .5rem;
+      grid-template-columns: 2.8rem minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    #vector-space-learning-lab .vsl-num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    #vector-space-learning-lab .vsl-coord-input {
+      background: var(--background);
+      border: 1px solid var(--input);
+      border-radius: .45rem;
+      box-sizing: border-box;
+      color: var(--foreground);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+      padding: .25rem .35rem;
+      width: 5.2rem;
+    }
+
+    #vector-space-learning-lab .vsl-coord-input:focus {
+      border-color: var(--ring);
+      outline: 2px solid color-mix(in srgb, var(--ring) 36%, transparent);
+      outline-offset: 1px;
+    }
+
+    #vector-space-learning-lab .vsl-muted {
+      color: color-mix(in srgb, var(--card-foreground) 76%, transparent);
+    }
+
+    @media (max-width: 760px) {
+      #vector-space-learning-lab .vsl-main {
+        grid-template-columns: 1fr;
+      }
+
+      #vector-space-learning-lab .vsl-vector-row {
+        grid-template-columns: 2.8rem 1fr 1fr;
+      }
+    }
+  &lt;/style&gt;
+
+  &lt;div class=&quot;vsl-controls&quot;&gt;
+    &lt;div class=&quot;vsl-buttons&quot; role=&quot;group&quot; aria-label=&quot;典型情形&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn-primary&quot; data-preset=&quot;independent&quot;&gt;无关但不正交&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-preset=&quot;orthogonal&quot;&gt;正交&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-preset=&quot;dotone&quot;&gt;内积为 1&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-preset=&quot;collinear&quot;&gt;共线相关&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-preset=&quot;three&quot;&gt;三向量相关&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-preset=&quot;zero&quot;&gt;含零向量&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;vsl-vector-switcher&quot; role=&quot;group&quot; aria-label=&quot;向量数量&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn-primary&quot; data-count=&quot;2&quot;&gt;2 个向量&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-count=&quot;3&quot;&gt;3 个向量&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;section class=&quot;vsl-main&quot;&gt;
+    &lt;div class=&quot;vsl-plot-wrap&quot;&gt;
+      &lt;svg class=&quot;vsl-plane&quot; viewBox=&quot;0 0 560 360&quot; role=&quot;img&quot; aria-labelledby=&quot;vsl-title vsl-desc&quot;&gt;
+        &lt;title id=&quot;vsl-title&quot;&gt;可拖动向量与张成空间&lt;/title&gt;
+        &lt;desc id=&quot;vsl-desc&quot;&gt;拖动向量端点，观察张成空间维度、线性相关、正交和共线判断如何变化。&lt;/desc&gt;
+        &lt;defs&gt;
+          &lt;marker id=&quot;vsl-arrow-1&quot; markerWidth=&quot;10&quot; markerHeight=&quot;10&quot; refX=&quot;8&quot; refY=&quot;5&quot; orient=&quot;auto&quot;&gt;
+            &lt;path d=&quot;M 0 0 L 10 5 L 0 10 z&quot; fill=&quot;var(--viz-series-1)&quot;&gt;&lt;/path&gt;
+          &lt;/marker&gt;
+          &lt;marker id=&quot;vsl-arrow-2&quot; markerWidth=&quot;10&quot; markerHeight=&quot;10&quot; refX=&quot;8&quot; refY=&quot;5&quot; orient=&quot;auto&quot;&gt;
+            &lt;path d=&quot;M 0 0 L 10 5 L 0 10 z&quot; fill=&quot;var(--viz-series-2)&quot;&gt;&lt;/path&gt;
+          &lt;/marker&gt;
+          &lt;marker id=&quot;vsl-arrow-3&quot; markerWidth=&quot;10&quot; markerHeight=&quot;10&quot; refX=&quot;8&quot; refY=&quot;5&quot; orient=&quot;auto&quot;&gt;
+            &lt;path d=&quot;M 0 0 L 10 5 L 0 10 z&quot; fill=&quot;var(--viz-series-3)&quot;&gt;&lt;/path&gt;
+          &lt;/marker&gt;
+        &lt;/defs&gt;
+        &lt;g id=&quot;vsl-grid&quot;&gt;&lt;/g&gt;
+        &lt;g id=&quot;vsl-span&quot;&gt;&lt;/g&gt;
+        &lt;g id=&quot;vsl-vectors&quot;&gt;&lt;/g&gt;
+        &lt;text class=&quot;vsl-small text-small&quot; x=&quot;300&quot; y=&quot;346&quot;&gt;拖动端点：先看张成空间维度，再看角度和共线&lt;/text&gt;
+      &lt;/svg&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;vsl-stats&quot;&gt;
+      &lt;article class=&quot;card vsl-summary&quot;&gt;
+        &lt;div class=&quot;vsl-muted text-small&quot;&gt;当前判断&lt;/div&gt;
+        &lt;div id=&quot;vsl-main-judgement&quot; class=&quot;viz-stat-value&quot;&gt;线性无关&lt;/div&gt;
+        &lt;div id=&quot;vsl-readout&quot; class=&quot;vsl-readout&quot;&gt;两个非零向量张成二维平面，所以线性无关；点积不为零，所以不正交。&lt;/div&gt;
+        &lt;div id=&quot;vsl-badges&quot; class=&quot;vsl-badges&quot; aria-label=&quot;概念标签&quot;&gt;&lt;/div&gt;
+      &lt;/article&gt;
+
+      &lt;article class=&quot;card vsl-path&quot; aria-label=&quot;判断路径&quot;&gt;
+        &lt;div class=&quot;vsl-muted text-small&quot;&gt;判断顺序&lt;/div&gt;
+        &lt;div class=&quot;vsl-step&quot; data-step=&quot;zero&quot;&gt;
+          &lt;span class=&quot;vsl-step-dot text-small&quot;&gt;1&lt;/span&gt;
+          &lt;span&gt;有没有零向量：有则整组一定线性相关。&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;vsl-step&quot; data-step=&quot;rank&quot;&gt;
+          &lt;span class=&quot;vsl-step-dot text-small&quot;&gt;2&lt;/span&gt;
+          &lt;span&gt;看张成空间维度：维度小于向量个数就是线性相关。&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;vsl-step&quot; data-step=&quot;angle&quot;&gt;
+          &lt;span class=&quot;vsl-step-dot text-small&quot;&gt;3&lt;/span&gt;
+          &lt;span&gt;再看内积：正交是角度条件，比无关更强。&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;vsl-step&quot; data-step=&quot;line&quot;&gt;
+          &lt;span class=&quot;vsl-step-dot text-small&quot;&gt;4&lt;/span&gt;
+          &lt;span&gt;最后看共线：只有两个非零向量时，相关才等价于共线。&lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+
+      &lt;article class=&quot;card vsl-vector-table&quot; aria-label=&quot;坐标读数&quot;&gt;
+        &lt;div class=&quot;vsl-muted text-small&quot;&gt;坐标读数&lt;/div&gt;
+        &lt;div class=&quot;vsl-vector-row&quot;&gt;
+          &lt;strong&gt;v1&lt;/strong&gt;
+          &lt;label&gt;x = &lt;input id=&quot;vsl-v1x&quot; class=&quot;vsl-coord-input&quot; type=&quot;number&quot; min=&quot;-4.2&quot; max=&quot;4.2&quot; step=&quot;0.1&quot; data-vector=&quot;0&quot; data-axis=&quot;x&quot; aria-label=&quot;v1 的 x 坐标&quot;&gt;&lt;/label&gt;
+          &lt;label&gt;y = &lt;input id=&quot;vsl-v1y&quot; class=&quot;vsl-coord-input&quot; type=&quot;number&quot; min=&quot;-4.2&quot; max=&quot;4.2&quot; step=&quot;0.1&quot; data-vector=&quot;0&quot; data-axis=&quot;y&quot; aria-label=&quot;v1 的 y 坐标&quot;&gt;&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;vsl-vector-row&quot;&gt;
+          &lt;strong&gt;v2&lt;/strong&gt;
+          &lt;label&gt;x = &lt;input id=&quot;vsl-v2x&quot; class=&quot;vsl-coord-input&quot; type=&quot;number&quot; min=&quot;-4.2&quot; max=&quot;4.2&quot; step=&quot;0.1&quot; data-vector=&quot;1&quot; data-axis=&quot;x&quot; aria-label=&quot;v2 的 x 坐标&quot;&gt;&lt;/label&gt;
+          &lt;label&gt;y = &lt;input id=&quot;vsl-v2y&quot; class=&quot;vsl-coord-input&quot; type=&quot;number&quot; min=&quot;-4.2&quot; max=&quot;4.2&quot; step=&quot;0.1&quot; data-vector=&quot;1&quot; data-axis=&quot;y&quot; aria-label=&quot;v2 的 y 坐标&quot;&gt;&lt;/label&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;vsl-vector-row&quot; id=&quot;vsl-v3-row&quot;&gt;
+          &lt;strong&gt;v3&lt;/strong&gt;
+          &lt;label&gt;x = &lt;input id=&quot;vsl-v3x&quot; class=&quot;vsl-coord-input&quot; type=&quot;number&quot; min=&quot;-4.2&quot; max=&quot;4.2&quot; step=&quot;0.1&quot; data-vector=&quot;2&quot; data-axis=&quot;x&quot; aria-label=&quot;v3 的 x 坐标&quot;&gt;&lt;/label&gt;
+          &lt;label&gt;y = &lt;input id=&quot;vsl-v3y&quot; class=&quot;vsl-coord-input&quot; type=&quot;number&quot; min=&quot;-4.2&quot; max=&quot;4.2&quot; step=&quot;0.1&quot; data-vector=&quot;2&quot; data-axis=&quot;y&quot; aria-label=&quot;v3 的 y 坐标&quot;&gt;&lt;/label&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+(() =&gt; {
+  const root = document.getElementById(&#x27;vector-space-learning-lab&#x27;);
+  const svg = root.querySelector(&#x27;.vsl-plane&#x27;);
+  const grid = root.querySelector(&#x27;#vsl-grid&#x27;);
+  const spanLayer = root.querySelector(&#x27;#vsl-span&#x27;);
+  const vectorLayer = root.querySelector(&#x27;#vsl-vectors&#x27;);
+  const judgement = root.querySelector(&#x27;#vsl-main-judgement&#x27;);
+  const readout = root.querySelector(&#x27;#vsl-readout&#x27;);
+  const badges = root.querySelector(&#x27;#vsl-badges&#x27;);
+  const presetButtons = Array.from(root.querySelectorAll(&#x27;[data-preset]&#x27;));
+  const countButtons = Array.from(root.querySelectorAll(&#x27;[data-count]&#x27;));
+  const stepNodes = Array.from(root.querySelectorAll(&#x27;[data-step]&#x27;));
+  const coordNodes = {
+    v1x: root.querySelector(&#x27;#vsl-v1x&#x27;),
+    v1y: root.querySelector(&#x27;#vsl-v1y&#x27;),
+    v2x: root.querySelector(&#x27;#vsl-v2x&#x27;),
+    v2y: root.querySelector(&#x27;#vsl-v2y&#x27;),
+    v3x: root.querySelector(&#x27;#vsl-v3x&#x27;),
+    v3y: root.querySelector(&#x27;#vsl-v3y&#x27;)
+  };
+  const coordInputs = Array.from(root.querySelectorAll(&#x27;.vsl-coord-input&#x27;));
+  const v3Row = root.querySelector(&#x27;#vsl-v3-row&#x27;);
+
+  const origin = { x: 280, y: 180 };
+  const scale = 54;
+  const limit = 4.2;
+  const eps = 0.06;
+  let activeCount = 2;
+  let activePreset = &#x27;independent&#x27;;
+  let dragIndex = null;
+  let vectors = [
+    { x: 2.4, y: 0, id: &#x27;v1&#x27;, label: &#x27;v1&#x27; },
+    { x: 1.15, y: 1.65, id: &#x27;v2&#x27;, label: &#x27;v2&#x27; },
+    { x: 3.55, y: 1.65, id: &#x27;v3&#x27;, label: &#x27;v3&#x27; }
+  ];
+
+  const presets = {
+    independent: { count: 2, vectors: [{ x: 2.4, y: 0 }, { x: 1.15, y: 1.65 }, { x: 3.55, y: 1.65 }] },
+    orthogonal: { count: 2, vectors: [{ x: 2.2, y: 0 }, { x: 0, y: 2.2 }, { x: 2.2, y: 2.2 }] },
+    dotone: { count: 2, vectors: [{ x: 1, y: 0 }, { x: 1, y: 1.8 }, { x: 2, y: 1.8 }] },
+    collinear: { count: 2, vectors: [{ x: 2.25, y: 1.15 }, { x: -1.55, y: -0.8 }, { x: .7, y: .35 }] },
+    three: { count: 3, vectors: [{ x: 2.2, y: 0 }, { x: 0, y: 1.8 }, { x: 2.2, y: 1.8 }] },
+    zero: { count: 3, vectors: [{ x: 2.2, y: .7 }, { x: 0, y: 0 }, { x: -1.4, y: 1.6 }] }
+  };
+
+  function drawGrid() {
+    let markup = &#x27;&#x27;;
+    for (let i = -4; i &lt;= 4; i += 1) {
+      const x = origin.x + i * scale;
+      const y = origin.y - i * scale;
+      markup += `&lt;line class=&quot;vsl-grid-line&quot; x1=&quot;${x}&quot; y1=&quot;18&quot; x2=&quot;${x}&quot; y2=&quot;324&quot;&gt;&lt;/line&gt;`;
+      markup += `&lt;line class=&quot;vsl-grid-line&quot; x1=&quot;42&quot; y1=&quot;${y}&quot; x2=&quot;518&quot; y2=&quot;${y}&quot;&gt;&lt;/line&gt;`;
+    }
+    markup += `&lt;line class=&quot;vsl-axis&quot; x1=&quot;42&quot; y1=&quot;${origin.y}&quot; x2=&quot;518&quot; y2=&quot;${origin.y}&quot;&gt;&lt;/line&gt;`;
+    markup += `&lt;line class=&quot;vsl-axis&quot; x1=&quot;${origin.x}&quot; y1=&quot;18&quot; x2=&quot;${origin.x}&quot; y2=&quot;324&quot;&gt;&lt;/line&gt;`;
+    markup += `&lt;text class=&quot;vsl-small text-small&quot; x=&quot;503&quot; y=&quot;${origin.y - 8}&quot;&gt;x&lt;/text&gt;`;
+    markup += `&lt;text class=&quot;vsl-small text-small&quot; x=&quot;${origin.x + 8}&quot; y=&quot;32&quot;&gt;y&lt;/text&gt;`;
+    grid.innerHTML = markup;
+  }
+
+  function toScreen(v) {
+    return { x: origin.x + v.x * scale, y: origin.y - v.y * scale };
+  }
+
+  function fromScreen(point) {
+    const raw = {
+      x: (point.x - origin.x) / scale,
+      y: (origin.y - point.y) / scale
+    };
+    return {
+      x: Math.max(-limit, Math.min(limit, Math.round(raw.x * 10) / 10)),
+      y: Math.max(-limit, Math.min(limit, Math.round(raw.y * 10) / 10))
+    };
+  }
+
+  function activeVectors() {
+    return vectors.slice(0, activeCount);
+  }
+
+  function norm(v) {
+    return Math.hypot(v.x, v.y);
+  }
+
+  function det(a, b) {
+    return a.x * b.y - a.y * b.x;
+  }
+
+  function dot(a, b) {
+    return a.x * b.x + a.y * b.y;
+  }
+
+  function rank2(list) {
+    const nonzero = list.filter((v) =&gt; norm(v) &gt; eps);
+    if (nonzero.length === 0) return 0;
+    for (let i = 0; i &lt; nonzero.length; i += 1) {
+      for (let j = i + 1; j &lt; nonzero.length; j += 1) {
+        if (Math.abs(det(nonzero[i], nonzero[j])) &gt; eps) return 2;
+      }
+    }
+    return 1;
+  }
+
+  function allPairs(list, predicate) {
+    for (let i = 0; i &lt; list.length; i += 1) {
+      for (let j = i + 1; j &lt; list.length; j += 1) {
+        if (!predicate(list[i], list[j])) return false;
+      }
+    }
+    return true;
+  }
+
+  function firstNonzero(list) {
+    return list.find((v) =&gt; norm(v) &gt; eps) || list[0];
+  }
+
+  function lineEndpoints(v) {
+    if (norm(v) &lt;= eps) return null;
+    const k = 4.9 / Math.max(Math.abs(v.x), Math.abs(v.y));
+    return [toScreen({ x: -v.x * k, y: -v.y * k }), toScreen({ x: v.x * k, y: v.y * k })];
+  }
+
+  function planePolygon(list) {
+    const a = list.find((v) =&gt; norm(v) &gt; eps) || { x: 1, y: 0 };
+    const b = list.find((v) =&gt; Math.abs(det(a, v)) &gt; eps) || { x: 0, y: 1 };
+    const corners = [
+      { x: -a.x - b.x, y: -a.y - b.y },
+      { x: a.x - b.x, y: a.y - b.y },
+      { x: a.x + b.x, y: a.y + b.y },
+      { x: -a.x + b.x, y: -a.y + b.y }
+    ].map(toScreen);
+    return corners.map((p) =&gt; `${p.x},${p.y}`).join(&#x27; &#x27;);
+  }
+
+  function updateSpan(list, rank) {
+    if (rank === 0) {
+      spanLayer.innerHTML = `&lt;circle class=&quot;vsl-zero-ring&quot; cx=&quot;${origin.x}&quot; cy=&quot;${origin.y}&quot; r=&quot;15&quot;&gt;&lt;/circle&gt;`;
+      return;
+    }
+    if (rank === 1) {
+      const pts = lineEndpoints(firstNonzero(list));
+      spanLayer.innerHTML = `&lt;line class=&quot;vsl-span-line&quot; x1=&quot;${pts[0].x}&quot; y1=&quot;${pts[0].y}&quot; x2=&quot;${pts[1].x}&quot; y2=&quot;${pts[1].y}&quot;&gt;&lt;/line&gt;`;
+      return;
+    }
+    spanLayer.innerHTML = `&lt;polygon class=&quot;vsl-span-plane&quot; points=&quot;${planePolygon(list)}&quot;&gt;&lt;/polygon&gt;`;
+  }
+
+  function updateVectors(list) {
+    const markerIds = [&#x27;vsl-arrow-1&#x27;, &#x27;vsl-arrow-2&#x27;, &#x27;vsl-arrow-3&#x27;];
+    let markup = &#x27;&#x27;;
+    list.forEach((v, index) =&gt; {
+      const p = toScreen(v);
+      const cls = `vsl-v${index + 1}`;
+      const handleFill = `var(--viz-series-${index + 1})`;
+      markup += `&lt;line class=&quot;vsl-arrow ${cls}&quot; x1=&quot;${origin.x}&quot; y1=&quot;${origin.y}&quot; x2=&quot;${p.x}&quot; y2=&quot;${p.y}&quot; marker-end=&quot;url(#${markerIds[index]})&quot;&gt;&lt;/line&gt;`;
+      markup += `&lt;circle class=&quot;vsl-handle&quot; data-index=&quot;${index}&quot; cx=&quot;${p.x}&quot; cy=&quot;${p.y}&quot; r=&quot;9&quot; fill=&quot;${handleFill}&quot;&gt;&lt;/circle&gt;`;
+      const labelX = Math.max(48, Math.min(500, p.x + 10));
+      const labelY = Math.max(28, Math.min(320, p.y - 10));
+      markup += `&lt;text class=&quot;vsl-label text-small&quot; x=&quot;${labelX}&quot; y=&quot;${labelY}&quot;&gt;${v.label}&lt;/text&gt;`;
+    });
+    vectorLayer.innerHTML = markup;
+  }
+
+  function formatNumber(value) {
+    return Math.abs(value) &lt; eps ? &#x27;0.0&#x27; : value.toFixed(1);
+  }
+
+  function setBadges(items) {
+    badges.innerHTML = items.map((item) =&gt; {
+      const hot = item.hot ? &#x27; is-hot&#x27; : &#x27;&#x27;;
+      return `&lt;span class=&quot;vsl-chip text-small${hot}&quot;&gt;${item.text}&lt;/span&gt;`;
+    }).join(&#x27;&#x27;);
+  }
+
+  function highlightStep(step) {
+    stepNodes.forEach((node) =&gt; {
+      node.classList.toggle(&#x27;is-active&#x27;, node.dataset.step === step);
+    });
+  }
+
+  function describe(list, rank) {
+    const hasZero = list.some((v) =&gt; norm(v) &lt;= eps);
+    const linearlyIndependent = rank === list.length;
+    const allNonzero = list.every((v) =&gt; norm(v) &gt; eps);
+    const pairOrthogonal = allNonzero &amp;&amp; allPairs(list, (a, b) =&gt; Math.abs(dot(a, b)) &lt;= eps);
+    const pairCollinear = rank &lt;= 1 &amp;&amp; allNonzero;
+    const dot12 = dot(list[0], list[1]);
+    const dotIsOne = list.length === 2 &amp;&amp; Math.abs(dot12 - 1) &lt;= eps;
+    const det12 = det(list[0], list[1]);
+
+    let main = linearlyIndependent ? &#x27;线性无关&#x27; : &#x27;线性相关&#x27;;
+    let step = &#x27;rank&#x27;;
+    let text = &#x27;&#x27;;
+
+    if (hasZero) {
+      step = &#x27;zero&#x27;;
+      text = `出现零向量；它不贡献新方向，所以 ${list.length} 个向量只张成 ${rank} 维空间，整组线性相关。`;
+    } else if (list.length === 2) {
+      if (rank === 2) {
+        step = pairOrthogonal || dotIsOne ? &#x27;angle&#x27; : &#x27;rank&#x27;;
+        if (pairOrthogonal) {
+          text = &#x27;两个非零向量张成二维平面，而且内积为零；它们既正交也线性无关。&#x27;;
+        } else if (dotIsOne) {
+          text = &#x27;两个非零向量张成二维平面，所以线性无关；此时 v1·v2 = 1，不正交。&#x27;;
+        } else {
+          text = `两个非零向量张成二维平面，所以线性无关；但 v1·v2 = ${dot12.toFixed(2)}，不正交。`;
+        }
+      } else {
+        step = &#x27;line&#x27;;
+        text = `两个非零向量只张成一条线，det(v1,v2) = ${det12.toFixed(2)}；此时线性相关等价于共线。`;
+      }
+    } else if (rank === 2) {
+      step = &#x27;rank&#x27;;
+      text = `在二维平面里放 3 个向量，最多只能贡献 2 个独立方向；所以相关不代表全都共线。`;
+    } else {
+      step = &#x27;line&#x27;;
+      text = `3 个向量只张成一条线；这是线性相关，也是共线这种更特殊的相关。`;
+    }
+
+    const badgesData = [
+      { text: `${rank} 维张成空间`, hot: true },
+      { text: linearlyIndependent ? &#x27;线性无关&#x27; : &#x27;线性相关&#x27;, hot: true },
+      { text: pairOrthogonal ? &#x27;两两正交&#x27; : &#x27;不满足两两正交&#x27;, hot: pairOrthogonal },
+      { text: pairCollinear ? &#x27;共线&#x27; : &#x27;不全共线&#x27;, hot: pairCollinear }
+    ];
+    if (list.length === 2) {
+      badgesData.push({ text: dotIsOne ? &#x27;内积 = 1&#x27; : `内积 = ${dot12.toFixed(2)}`, hot: dotIsOne });
+    }
+
+    judgement.textContent = main;
+    readout.textContent = text;
+    setBadges(badgesData);
+    highlightStep(step);
+  }
+
+  function updateCoords() {
+    vectors.forEach((v, index) =&gt; {
+      const xNode = coordNodes[`v${index + 1}x`];
+      const yNode = coordNodes[`v${index + 1}y`];
+      if (document.activeElement !== xNode) xNode.value = formatNumber(v.x);
+      if (document.activeElement !== yNode) yNode.value = formatNumber(v.y);
+    });
+    v3Row.style.display = activeCount === 3 ? &#x27;grid&#x27; : &#x27;none&#x27;;
+  }
+
+  function clampCoordinate(value) {
+    return Math.max(-limit, Math.min(limit, Math.round(value * 10) / 10));
+  }
+
+  function updateFromCoordinateInput(input, shouldNormalize) {
+    const vectorIndex = Number(input.dataset.vector);
+    if (vectorIndex &gt;= activeCount) return;
+    const raw = Number(input.value);
+    if (!Number.isFinite(raw)) return;
+    const nextValue = clampCoordinate(raw);
+    vectors[vectorIndex] = { ...vectors[vectorIndex], [input.dataset.axis]: nextValue };
+    if (shouldNormalize) input.value = formatNumber(nextValue);
+    activePreset = &#x27;&#x27;;
+    render();
+  }
+
+  function updateButtons() {
+    presetButtons.forEach((button) =&gt; {
+      const selected = button.dataset.preset === activePreset;
+      button.classList.toggle(&#x27;btn-primary&#x27;, selected);
+      button.setAttribute(&#x27;aria-pressed&#x27;, String(selected));
+    });
+    countButtons.forEach((button) =&gt; {
+      const selected = Number(button.dataset.count) === activeCount;
+      button.classList.toggle(&#x27;btn-primary&#x27;, selected);
+      button.setAttribute(&#x27;aria-pressed&#x27;, String(selected));
+    });
+  }
+
+  function render() {
+    const list = activeVectors();
+    const rank = rank2(list);
+    updateSpan(list, rank);
+    updateVectors(list);
+    describe(list, rank);
+    updateCoords();
+    updateButtons();
+  }
+
+  function applyPreset(name) {
+    const preset = presets[name];
+    activePreset = name;
+    activeCount = preset.count;
+    vectors = vectors.map((v, index) =&gt; ({ ...v, ...preset.vectors[index] }));
+    render();
+  }
+
+  function pointerPoint(event) {
+    const pt = svg.createSVGPoint();
+    pt.x = event.clientX;
+    pt.y = event.clientY;
+    const transformed = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return { x: transformed.x, y: transformed.y };
+  }
+
+  vectorLayer.addEventListener(&#x27;pointerdown&#x27;, (event) =&gt; {
+    const handle = event.target.closest(&#x27;[data-index]&#x27;);
+    if (!handle) return;
+    dragIndex = Number(handle.dataset.index);
+    handle.setPointerCapture(event.pointerId);
+  });
+
+  vectorLayer.addEventListener(&#x27;pointermove&#x27;, (event) =&gt; {
+    if (dragIndex === null) return;
+    const next = fromScreen(pointerPoint(event));
+    vectors[dragIndex] = { ...vectors[dragIndex], ...next };
+    activePreset = &#x27;&#x27;;
+    render();
+  });
+
+  vectorLayer.addEventListener(&#x27;pointerup&#x27;, () =&gt; {
+    dragIndex = null;
+  });
+
+  vectorLayer.addEventListener(&#x27;pointercancel&#x27;, () =&gt; {
+    dragIndex = null;
+  });
+
+  presetButtons.forEach((button) =&gt; {
+    button.addEventListener(&#x27;click&#x27;, () =&gt; applyPreset(button.dataset.preset));
+  });
+
+  countButtons.forEach((button) =&gt; {
+    button.addEventListener(&#x27;click&#x27;, () =&gt; {
+      activeCount = Number(button.dataset.count);
+      activePreset = &#x27;&#x27;;
+      render();
+    });
+  });
+
+  coordInputs.forEach((input) =&gt; {
+    input.addEventListener(&#x27;input&#x27;, () =&gt; updateFromCoordinateInput(input, false));
+    input.addEventListener(&#x27;change&#x27;, () =&gt; updateFromCoordinateInput(input, true));
+  });
+
+  drawGrid();
+  applyPreset(&#x27;independent&#x27;);
+})();
+&lt;/script&gt;
+
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+
+  const getTrigger = (target) =&gt;
+    target?.nodeType === Node.ELEMENT_NODE
+      ? target.closest(&quot;[data-tooltip]&quot;)
+      : null;
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handleLeave = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    document.removeEventListener(&quot;pointerover&quot;, handlePointerOpen);
+    document.removeEventListener(&quot;pointerout&quot;, handleLeave);
+    document.removeEventListener(&quot;focusin&quot;, handleFocusIn);
+    document.removeEventListener(&quot;focusout&quot;, handleLeave);
+    document.removeEventListener(&quot;keydown&quot;, handleKeyDown);
+    document.removeEventListener(&quot;contextmenu&quot;, handleContextMenu);
+    tooltip = null;
+  };
+
+  document.addEventListener(&quot;pointerover&quot;, handlePointerOpen);
+  document.addEventListener(&quot;pointerout&quot;, handleLeave);
+  document.addEventListener(&quot;focusin&quot;, handleFocusIn);
+  document.addEventListener(&quot;focusout&quot;, handleLeave);
+  document.addEventListener(&quot;keydown&quot;, handleKeyDown);
+  document.addEventListener(&quot;contextmenu&quot;, handleContextMenu);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+</body>
+</html>

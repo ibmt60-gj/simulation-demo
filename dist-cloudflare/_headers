@@ -6,3 +6,15 @@
 
 /svd-pseudoinverse-dashboard
   Content-Type: text/html; charset=utf-8
+
+/vector-space-learning-lab
+  Content-Type: text/html; charset=utf-8
+
+/dual-space-learning-lab
+  Content-Type: text/html; charset=utf-8
+
+/moore-penrose-geometry
+  Content-Type: text/html; charset=utf-8
+
+/svd-pseudoinverse-pipeline
+  Content-Type: text/html; charset=utf-8

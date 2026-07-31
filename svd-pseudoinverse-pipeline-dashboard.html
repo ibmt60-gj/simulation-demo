@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从 SVD 看伪逆 · 三个动作，以及撤不回来的那一个</title>
+<style>
+:root{
+  --paper:#e2e6ea;
+  --card:#eef1f3;
+  --card-2:#e7eaee;
+  --ink:#12171c;
+  --ink-2:#59636d;
+  --ink-3:#8a949d;
+  --rule:#c2cad1;
+  --rule-2:#d5dce1;
+
+  /* 语义色：这一页只讲两类动作 + 两种坏消息 */
+  --rot:#1864ab;    /* 旋转 U / Vᵀ —— 不改变长度 */
+  --scale:#e8590c;  /* 缩放 Σ —— 唯一改变长度的一步 */
+  --dead:#c2261a;   /* 死掉的方向 / 截断 / 爆炸 */
+  --best:#0b7a5f;   /* 最优解 x⋆ */
+  --resid:#8e2fb0;  /* 残差 */
+
+  --math:"Times New Roman",Times,"Songti SC","Source Han Serif SC",serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Roboto Mono",Menlo,Consolas,monospace;
+  --cjk:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:var(--cjk);font-size:14px;line-height:1.68;
+  padding:0 0 72px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1280px;margin:0 auto;padding:0 22px}
+.m{font-family:var(--math);font-style:italic}
+.m.up{font-style:normal}
+
+/* ---------- 页头 ---------- */
+header{padding:28px 0 24px}
+.intro-grid{
+  display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);
+  gap:clamp(32px,5vw,72px);align-items:end
+}
+.kicker{
+  font-family:var(--mono);font-size:11px;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 16px
+}
+h1{
+  font-size:clamp(25px,3.9vw,42px);line-height:1.22;font-weight:600;
+  letter-spacing:-.015em;margin:0;max-width:22ch
+}
+h1 .rot{color:var(--rot)}
+h1 .sc{color:var(--scale)}
+.lede{max-width:none;color:var(--ink-2);font-size:15.5px;margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.lede .dead{color:var(--dead);font-weight:600}
+.formula{
+  font-family:var(--math);font-size:clamp(20px,2.4vw,28px);margin:20px 0 0;
+  display:flex;flex-wrap:wrap;gap:8px 26px;align-items:baseline
+}
+.formula i{font-style:normal}
+.formula .rot{color:var(--rot)}
+.formula .sc{color:var(--scale)}
+.formula span{white-space:nowrap}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border:1px solid var(--rule);border-radius:3px;padding:16px 18px}
+.card > h2{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.19em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;margin:0 0 4px;
+  display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap
+}
+.card > h2 .sub{text-transform:none;letter-spacing:.02em;font-size:11.5px;color:var(--ink-2)}
+.card > .cap{color:var(--ink-2);font-size:13px;margin:0 0 14px}
+
+/* ---------- 流水线（主视觉） ---------- */
+.pipe{margin-top:8px}
+.pipe svg{display:block;width:100%;height:auto}
+.pipe .scroller{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.pipe .scroller > svg{min-width:940px}
+.verdict{
+  margin:14px 0 0;padding:13px 15px;border-left:3px solid var(--dead);
+  background:rgba(194,38,26,.06);font-size:14px;color:var(--ink)
+}
+.verdict.calm{border-left-color:var(--rule);background:rgba(18,23,28,.035);color:var(--ink-2)}
+.verdict b{color:var(--dead)}
+.verdict.calm b{color:var(--ink)}
+
+/* ---------- 主区布局 ---------- */
+.grid{display:grid;grid-template-columns:296px 1fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.side{grid-row:span 2}
+@media(max-width:1080px){
+  .grid{grid-template-columns:1fr 1fr}
+  .side{grid-column:1/-1;grid-row:auto}
+  .concept-panel{grid-column:1/-1}
+}
+@media(max-width:740px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .side,.concept-panel{grid-column:1}
+}
+
+.view{position:relative;width:100%;aspect-ratio:1/1;touch-action:none;margin-top:4px}
+.view svg{display:block;width:100%;height:100%}
+.view svg [data-drag]{cursor:move}
+.view svg text{pointer-events:none;user-select:none}
+.legend-row{
+  display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:10px;padding-top:9px;
+  border-top:1px solid var(--rule-2);font-family:var(--mono);font-size:10.5px;color:var(--ink-2)
+}
+.legend-row span{display:flex;align-items:center;gap:6px}
+.legend-row i{width:14px;height:0;border-top-width:2px;border-top-style:solid;display:inline-block}
+
+/* ---------- 控制台 ---------- */
+.side .blk{margin-bottom:20px}
+.side .blk:last-child{margin-bottom:0}
+.side .lbl{
+  font-family:var(--mono);font-size:10px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--ink-3);display:block;margin-bottom:8px
+}
+.cases{display:grid;gap:5px}
+.cases button{
+  text-align:left;background:var(--card-2);border:1px solid var(--rule);border-radius:2px;
+  padding:8px 10px;cursor:pointer;font-family:var(--cjk);font-size:12.5px;color:var(--ink-2);
+  transition:border-color .12s,background .12s,color .12s;line-height:1.45
+}
+.cases button:hover{border-color:var(--ink-3);color:var(--ink)}
+.cases button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#f2f5f7}
+.cases button .tag{
+  display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  color:var(--ink-3);margin-bottom:1px
+}
+.cases button[aria-pressed="true"] .tag{color:#93a3ae}
+.cases button.risky .tag{color:var(--dead)}
+.cases button.risky[aria-pressed="true"] .tag{color:#ff9c8f}
+
+.srow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.srow .nm{font-family:var(--math);font-size:14px;width:26px;flex:none;color:var(--scale)}
+.srow input[type=range]{flex:1;min-width:0}
+.srow .val{
+  font-family:var(--mono);font-size:11px;width:64px;text-align:right;flex:none;
+  font-variant-numeric:tabular-nums
+}
+.srow.cut .val{color:var(--dead);text-decoration:line-through}
+input[type=range]{-webkit-appearance:none;appearance:none;height:2px;background:var(--rule);outline:none;border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--card);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--card);cursor:pointer}
+
+.nums{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-family:var(--mono);font-size:11.5px}
+.nums dt{color:var(--ink-3)}
+.nums dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.nums dd.hot{color:var(--dead);font-weight:600}
+.nums dd.warm{color:var(--scale)}
+
+/* ---------- 活的概念栏 ---------- */
+.concept-panel{grid-column:2/-1}
+@media(max-width:1080px){.grid .concept-panel{grid-column:1/-1}}
+@media(max-width:740px){.grid .concept-panel{grid-column:1}}
+.concepts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.concepts li{
+  list-style:none;padding:8px 10px;font-size:12.5px;line-height:1.5;
+  border-left:2px solid var(--rule-2);color:var(--ink-3);
+  transition:color .15s,border-color .15s,background .15s
+}
+.concepts li .h{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;margin-bottom:2px}
+.concepts li[data-on="1"]{color:var(--ink);border-left-color:var(--ink);background:rgba(18,23,28,.035)}
+.concepts li[data-on="1"] .h{color:var(--ink-2)}
+.concepts li[data-on="warn"]{color:var(--ink);border-left-color:var(--dead);background:rgba(194,38,26,.07)}
+.concepts li[data-on="warn"] .h{color:var(--dead)}
+
+/* ---------- 挑战读数 ---------- */
+.duel{margin-top:14px}
+.duel .row{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  font-family:var(--mono);font-size:12px;padding:5px 0;border-bottom:1px solid var(--rule-2)
+}
+.duel .row:last-of-type{border-bottom:0}
+.duel .row .k{color:var(--ink-3);font-size:11px}
+.duel .row .v{font-variant-numeric:tabular-nums}
+.duel .row .v.you{color:var(--ink)}
+.duel .row .v.best{color:var(--best)}
+.duel .msg{
+  margin-top:11px;padding:11px 13px;border-radius:2px;font-size:13px;line-height:1.55;
+  background:var(--card-2);border:1px solid var(--rule)
+}
+.duel .msg.win{border-color:var(--best);background:rgba(11,122,95,.08)}
+.duel .msg.norm{border-color:var(--resid);background:rgba(142,47,176,.07)}
+.duel .msg b{font-weight:600}
+.btn{
+  margin-top:10px;width:100%;background:transparent;border:1px solid var(--rule);
+  color:var(--ink-2);font-family:var(--mono);font-size:11px;padding:8px;border-radius:2px;cursor:pointer;
+  transition:border-color .12s,color .12s
+}
+.btn:hover{border-color:var(--best);color:var(--best)}
+
+.foot{margin-top:28px;font-size:12px;color:var(--ink-3);max-width:74ch}
+.site-back-link{
+  display:inline-flex;align-items:center;min-height:40px;padding:0 14px;margin:0 0 20px;
+  border:1px solid var(--rule);border-radius:3px;background:var(--card);color:var(--rot);
+  font-family:var(--mono);font-size:12px;font-weight:600;text-decoration:none
+}
+.site-back-link:hover{border-color:var(--rot);background:var(--card-2)}
+@media(max-width:900px){
+  .intro-grid{grid-template-columns:1fr;gap:22px}
+  .concepts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  header{padding-top:20px}
+  .concepts{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:focus-visible{outline:2px solid var(--scale);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <a class="site-back-link" href="index.html">← 返回矩阵学习主页</a>
+  <div class="intro-grid">
+    <div>
+      <p class="kicker">SVD 视角 · Moore–Penrose 伪逆</p>
+      <h1><span class="rot">旋转</span>、<span class="sc">缩放</span>、<span class="rot">旋转</span>。<br>伪逆把这三步倒着撤销——<br>撤到中间那步，撤不动了。</h1>
+    </div>
+    <div>
+      <p class="lede">
+        <span class="m up">A</span> = <span class="m up" style="color:var(--rot)">U</span><span class="m up" style="color:var(--scale)">Σ</span><span class="m up" style="color:var(--rot)">V</span><sup>T</sup> 说的是：任何矩阵作用在向量上，都只是<b>转个方向、把各个轴按 σ 拉伸、再转个方向</b>。旋转永远可以撤销，长度都没变。
+        唯一可能撤不回来的是中间那一步：<b class="dead">σ 是 0 的方向，除不回去</b>。伪逆在那里做的不是数学，是一个决定——把撤不回来的方向直接填 0。
+        这一页的所有现象，都是这个决定的后果。
+      </p>
+      <p class="formula">
+        <span><i class="m up">A</i> = <i class="m up rot">U</i> <i class="m up sc">Σ</i> <i class="m up rot">V</i><sup>T</sup></span>
+        <span><i class="m up">A</i><sup>+</sup> = <i class="m up rot">V</i> <i class="m up sc">Σ</i><sup>+</sup> <i class="m up rot">U</i><sup>T</sup></span>
+      </p>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 主视觉：三段流水线 ================= -->
+<section class="card pipe">
+  <h2><span>三段流水线</span><span class="sub">上排是 A 的正向作用，下排是 A⁺ 逐步撤销。柱子是真实数值，不是示意</span></h2>
+  <div class="scroller"><svg id="pipe" viewBox="0 0 980 430" role="img" aria-label="A 与 A 伪逆的三段流水线"></svg></div>
+  <p class="verdict" id="pipeVerdict"></p>
+</section>
+
+<!-- ================= 主区 ================= -->
+<div class="grid">
+
+  <!-- 控制台 -->
+  <aside class="card side">
+    <h2>实验控制台</h2>
+
+    <div class="blk">
+      <span class="lbl">矩阵案例</span>
+      <div class="cases" id="cases"></div>
+    </div>
+
+    <div class="blk">
+      <span class="lbl">奇异值 σ</span>
+      <div id="sigmas"></div>
+      <div class="srow" style="margin-top:12px">
+        <span class="nm" style="font-family:var(--mono);font-size:10px;color:var(--ink-3)">rc</span>
+        <input type="range" id="rcond" min="0" max="1000" value="437" aria-label="rcond 截断阈值">
+        <span class="val" id="rcondVal">1.0e-10</span>
+      </div>
+      <p style="font-family:var(--mono);font-size:10px;color:var(--ink-3);margin:2px 0 0">σ ≤ rcond·σ₁ 视作 0</p>
+    </div>
+
+    <div class="blk">
+      <span class="lbl">实时数值</span>
+      <dl class="nums" id="nums"></dl>
+    </div>
+
+  </aside>
+
+  <!-- 输入空间 -->
+  <section class="card">
+    <h2><span>输入空间 <span id="inDim">ℝ²</span></span><span class="sub">单位圆 · A⁺ 的椭圆 · 你的 x</span></h2>
+    <p class="cap">白点 <b>x</b> 可以拖。虚线椭圆是单位圆经 A⁺ 后的样子，半轴是 1/σ——σ 一小它就冲出画面。</p>
+    <div class="view"><svg id="svgIn" viewBox="0 0 400 400" aria-label="输入空间"></svg></div>
+    <div class="legend-row">
+      <span><i style="border-color:var(--ink)"></i>单位圆 / 你的 x</span>
+      <span><i style="border-color:var(--scale);border-top-style:dashed"></i>A⁺ 的椭圆（半轴 1/σ）</span>
+      <span><i style="border-color:var(--best)"></i>x⋆ 与全部解</span>
+      <span><i style="border-color:var(--rot)"></i>奇异方向 v</span>
+    </div>
+  </section>
+
+  <!-- 输出空间 -->
+  <section class="card">
+    <h2><span>输出空间 <span id="outDim">ℝ²</span></span><span class="sub">列空间 · b · 投影 · 残差，全在一张图里</span></h2>
+    <p class="cap">白点 <b>b</b> 可以拖。实线椭圆是同一个单位圆经 A 之后的样子，半轴是 σ。三维视图可拖动旋转。</p>
+    <div class="view"><svg id="svgOut" viewBox="0 0 400 400" aria-label="输出空间"></svg></div>
+    <div class="legend-row">
+      <span><i style="border-color:var(--scale)"></i>A 的椭圆（半轴 σ）/ 列空间</span>
+      <span><i style="border-color:var(--ink)"></i>b 与你的 Ax</span>
+      <span><i style="border-color:var(--best)"></i>Ax⋆</span>
+      <span><i style="border-color:var(--resid)"></i>残差</span>
+    </div>
+  </section>
+
+  <!-- ================= 动态概念解释 ================= -->
+  <section class="card concept-panel">
+    <h2><span>此刻发生了什么</span><span class="sub">随案例、奇异值和截断阈值同步更新</span></h2>
+    <ul class="concepts" id="concepts" style="margin:0;padding:0"></ul>
+  </section>
+</div>
+
+<!-- ================= 挑战 ================= -->
+<section class="card duel">
+  <h2><span>试着赢过 x⋆</span><span class="sub">拖动输入空间里的 x，看能不能把残差压得比 A⁺b 更小</span></h2>
+  <div id="duelRows"></div>
+  <div class="msg" id="duelMsg"></div>
+  <button class="btn" id="jump">把 x 放回 x⋆</button>
+</section>
+
+<p class="foot">
+  这一页以 U、Σ、V 为状态本体，A 和 A⁺ 都由它们实时合成——所以 σ 可以一路拖到 1e-16 而不损失精度
+  （若反过来从 A 做特征分解，条件数会被平方，小于约 1e-8 的奇异值根本恢复不出来）。
+  伪逆按 A⁺ = VΣ⁺Uᵀ 计算，Σ⁺ 对 σ ≤ rcond·σ₁ 的方向填 0。
+</p>
+
+</div>
+
+<script>
+"use strict";
+/* ==================== 线性代数 ==================== */
+const zeros=(m,n)=>Array.from({length:m},()=>new Array(n).fill(0));
+const eyeM=n=>Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>i===j?1:0));
+const T=A=>A[0].map((_,j)=>A.map(r=>r[j]));
+function mul(A,B){const m=A.length,k=B.length,n=B[0].length,C=zeros(m,n);
+  for(let i=0;i<m;i++)for(let p=0;p<k;p++){const a=A[i][p];if(!a)continue;
+    for(let j=0;j<n;j++)C[i][j]+=a*B[p][j];}return C;}
+const mv=(A,x)=>A.map(r=>r.reduce((s,v,j)=>s+v*x[j],0));
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const norm=a=>Math.hypot(...a);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+const scl=(a,s)=>a.map(v=>v*s);
+const colOf=(A,j)=>A.map(r=>r[j]);
+const unit=a=>{const n=norm(a);return n>1e-12?scl(a,1/n):a.map(()=>0);};
+
+const rot2=t=>[[Math.cos(t),-Math.sin(t)],[Math.sin(t),Math.cos(t)]];
+function rot3(a,b,c){
+  const Rz=[[Math.cos(a),-Math.sin(a),0],[Math.sin(a),Math.cos(a),0],[0,0,1]];
+  const Ry=[[Math.cos(b),0,Math.sin(b)],[0,1,0],[-Math.sin(b),0,Math.cos(b)]];
+  const Rx=[[1,0,0],[0,Math.cos(c),-Math.sin(c)],[0,Math.sin(c),Math.cos(c)]];
+  return mul(mul(Rz,Ry),Rx);
+}
+const ortho=(n,a)=>n===2?rot2(a[0]):rot3(a[0],a[1],a[2]);
+
+/* ==================== 案例 ==================== */
+const CASES=[
+  {id:"well", name:"良态方阵", note:"σ 相差不大，A⁺ 就是普通的逆",
+   m:2,n:2,S:[2.0,1.15],ua:[0.55],va:[-0.35],rc:1e-10,
+   x:[0.9,0.55], b:[1.5,0.75], risky:false},
+  {id:"over", name:"超定：最小二乘", note:"3 个观测 2 个未知，方程无解，只能投影",
+   m:3,n:2,S:[2.1,0.95],ua:[0.7,0.4,0.25],va:[0.4],rc:1e-10,
+   x:[0.8,-0.5], b:[1.3,-0.95,1.5], risky:false},
+  {id:"under", name:"欠定：解不唯一", note:"2 个方程 3 个未知，无穷多解，取最短的",
+   m:2,n:3,S:[1.7,1.0],ua:[0.3],va:[0.6,0.35,0.2],rc:1e-10,
+   x:[0.7,0.9,-0.6], b:[1.4,0.9], risky:false},
+  {id:"ill", name:"病态：算得出但不能信", note:"σ₂≈2e-7 没被截断，x⋆ 飞到画面外",
+   m:2,n:2,S:[2.0,2e-7],ua:[0.55],va:[-0.35],rc:1e-10,
+   x:[0.9,0.55], b:[1.5,0.75], risky:true},
+  {id:"rank", name:"精确秩亏", note:"σ₂ = 0，逆根本不存在，只能靠伪逆",
+   m:2,n:2,S:[2.0,0],ua:[0.55],va:[-0.35],rc:1e-10,
+   x:[0.9,0.55], b:[1.5,0.75], risky:true},
+  {id:"both", name:"两种信息损失同时发生", note:"形状丢一维，σ₂=3e-9 又被截断丢一维",
+   m:3,n:2,S:[1.9,3e-9],ua:[0.7,0.4,0.25],va:[0.4],rc:1e-8,
+   x:[0.8,-0.5], b:[1.3,-0.95,1.5], risky:true}
+];
+
+/* ==================== 状态 ==================== */
+const St={ci:0,m:2,n:2,U:null,V:null,S:null,rcond:1e-10,x:null,b:null,
+  camIn:{yaw:-0.6,pitch:0.42},camOut:{yaw:-0.6,pitch:0.42}};
+
+const SIG_LO=-16,SIG_HI=Math.log10(3);
+const posToSig=p=>p<=0?0:Math.pow(10,SIG_LO+(p/1000)*(SIG_HI-SIG_LO));
+const sigToPos=s=>s<=0?0:Math.round(Math.max(0,Math.min(1000,(Math.log10(s)-SIG_LO)/(SIG_HI-SIG_LO)*1000)));
+const RC_LO=-17,RC_HI=-1;
+const posToRc=p=>Math.pow(10,RC_LO+(p/1000)*(RC_HI-RC_LO));
+const rcToPos=r=>Math.round((Math.log10(r)-RC_LO)/(RC_HI-RC_LO)*1000);
+
+function loadCase(i){
+  const c=CASES[i];St.ci=i;St.m=c.m;St.n=c.n;
+  St.U=ortho(c.m,c.ua);St.V=ortho(c.n,c.va);
+  St.S=c.S.slice();St.x=c.x.slice();St.b=c.b.slice();
+  St.rcond=c.rc;
+  const rg=document.getElementById("rcond");
+  if(rg){rg.value=rcToPos(c.rc);
+    document.getElementById("rcondVal").textContent=c.rc.toExponential(1);}
+  buildSigmaRows();
+}
+// 夹逼维持降序（直接排序会让 σᵢ 与 U/V 的第 i 列失配）
+function setSigma(i,val){
+  const A=St.S;
+  A[i]=i>0?Math.min(val,A[i-1]):val;
+  for(let j=i+1;j<A.length;j++)A[j]=Math.min(A[j],A[j-1]);
+  for(let j=i-1;j>=0;j--)A[j]=Math.max(A[j],A[j+1]);
+}
+
+/* ==================== 派生量：流水线的每一站都是真实向量 ==================== */
+function compute(){
+  const {m,n,U,V,S,x,b}=St, k=Math.min(m,n);
+  const smax=S[0]||0, cut=St.rcond*smax;
+  const kept=S.map(s=>s>cut&&s>0);
+  const rank=kept.filter(Boolean).length;
+
+  const Sig=zeros(m,n); for(let i=0;i<k;i++)Sig[i][i]=S[i];
+  const SigP=zeros(n,m); for(let i=0;i<k;i++) if(kept[i])SigP[i][i]=1/S[i];
+  const A=mul(mul(U,Sig),T(V));
+  const Ap=mul(mul(V,SigP),T(U));
+
+  // 正向三站
+  const vx=mv(T(V),x);                                  // Vᵀx      (n)
+  const svx=Array.from({length:m},(_,i)=>i<k?S[i]*vx[i]:0);   // ΣVᵀx (m)
+  const Ax=mv(U,svx);                                   // A x      (m)
+  // 反向三站
+  const ub=mv(T(U),b);                                  // Uᵀb      (m)
+  const spub=Array.from({length:n},(_,i)=>(i<k&&kept[i])?ub[i]/S[i]:0); // Σ⁺Uᵀb (n)
+  const xs=mv(V,spub);                                  // x⋆       (n)
+
+  const Axs=mv(A,xs);
+  const rBest=sub(b,Axs), rYou=sub(b,Ax);
+  const smin=S[k-1]||0;
+  const kmin=Math.min(...S.filter((s,i)=>kept[i]).concat([Infinity]));
+  return {m,n,k,A,Ap,S,kept,rank,cut,
+    vx,svx,Ax,ub,spub,xs,Axs,rBest,rYou,
+    cond:smin>0?smax/smin:Infinity,
+    normAp:isFinite(kmin)?1/kmin:0,
+    uCols:Array.from({length:m},(_,i)=>colOf(U,i)),
+    vCols:Array.from({length:n},(_,i)=>colOf(V,i)),
+    colBasis:Array.from({length:rank},(_,i)=>colOf(U,i)),
+    nullBasis:Array.from({length:n-rank},(_,i)=>colOf(V,rank+i))};
+}
+
+/* ==================== 绘图原语 ==================== */
+const VW=400,CX=200,CY=200,EXT=2.9,SCL=CX/(EXT*1.1);
+const F2=v=>(Math.round(v*100)/100);
+function basisOf(c){const{yaw:t,pitch:p}=c,ct=Math.cos(t),st=Math.sin(t),cp=Math.cos(p),sp=Math.sin(p);
+  return{right:[-st,ct,0],up:[-ct*sp,-st*sp,cp]};}
+function proj(v,dim,cam){
+  if(dim===2)return[CX+v[0]*SCL,CY-v[1]*SCL];
+  const B=basisOf(cam);return[CX+dot(v,B.right)*SCL,CY-dot(v,B.up)*SCL];
+}
+function screenDelta(dx,dy,dim,cam){
+  if(dim===2)return[dx/SCL,-dy/SCL];
+  const B=basisOf(cam);return B.right.map((r,i)=>r*(dx/SCL)+B.up[i]*(-dy/SCL));
+}
+const PT=p=>F2(p[0])+","+F2(p[1]);
+const ln=(a,b,c,w,x)=>`<line x1="${F2(a[0])}" y1="${F2(a[1])}" x2="${F2(b[0])}" y2="${F2(b[1])}" stroke="${c}" stroke-width="${w}" ${x||""}/>`;
+function arr(a,b,c,w,x){
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);
+  if(L<0.8)return "";
+  const ux=dx/L,uy=dy/L,h=Math.min(10,L*.4),wd=h*.45;
+  const base=[b[0]-ux*h,b[1]-uy*h];
+  return `<g ${x||""}>`+ln(a,base,c,w)+
+    `<polygon points="${PT(b)} ${PT([base[0]-uy*wd,base[1]+ux*wd])} ${PT([base[0]+uy*wd,base[1]-ux*wd])}" fill="${c}"/></g>`;
+}
+const tx=(p,s,c,dx,dy,sz,w)=>`<text x="${F2(p[0]+(dx||0))}" y="${F2(p[1]+(dy||0))}" fill="${c}" font-family="ui-monospace,monospace" font-size="${sz||10}" ${w?`font-weight="${w}"`:""}>${s}</text>`;
+function rightAngle(o,d1,d2,dim,cam,c){
+  const t=.26,a=proj(add(o,scl(d1,t)),dim,cam),
+        b=proj(add(add(o,scl(d1,t)),scl(d2,t)),dim,cam),
+        d=proj(add(o,scl(d2,t)),dim,cam);
+  return `<polyline points="${PT(a)} ${PT(b)} ${PT(d)}" fill="none" stroke="${c}" stroke-width="1.1"/>`;
+}
+function axesOf(dim,cam){
+  const g=[],R=EXT*.99;
+  for(let i=0;i<dim;i++){const e=new Array(dim).fill(0);e[i]=1;
+    g.push(ln(proj(scl(e,-R),dim,cam),proj(scl(e,R),dim,cam),"#c2cad1",1));}
+  if(dim===3){const R2=EXT*.92;
+    for(let i=-2;i<=2;i++){const t=i/2*R2;
+      g.push(ln(proj([t,-R2,0],3,cam),proj([t,R2,0],3,cam),"#d5dce1",.7));
+      g.push(ln(proj([-R2,t,0],3,cam),proj([R2,t,0],3,cam),"#d5dce1",.7));}}
+  return g.join("");
+}
+// 由两向量参数化的椭圆（e1,e2 已含半轴长度）。1/σ 可以大到 1e16，
+// 直接吐给 SVG 会产生天文数字坐标，所以投影后钳到画布外一点点即可。
+function ellipse(e1,e2,dim,cam,c,w,extra){
+  const pts=[],N=88,LIM=4000;
+  const cl=v=>Math.max(-LIM,Math.min(LIM,v));
+  for(let i=0;i<=N;i++){
+    const t=i/N*2*Math.PI;
+    const p=proj(add(scl(e1,Math.cos(t)),scl(e2,Math.sin(t))),dim,cam);
+    pts.push([cl(p[0]),cl(p[1])]);
+  }
+  return `<polyline points="${pts.map(PT).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" ${extra||""}/>`;
+}
+function planePatch(e1,e2,dim,cam,c,op){
+  const R=EXT*.95,cs=[add(scl(e1,R),scl(e2,R)),sub(scl(e2,R),scl(e1,R)),
+    scl(add(scl(e1,R),scl(e2,R)),-1),sub(scl(e1,R),scl(e2,R))].map(p=>proj(p,dim,cam));
+  return `<polygon points="${cs.map(PT).join(" ")}" fill="${c}" opacity="${op}" stroke="${c}" stroke-opacity=".4" stroke-width="1"/>`;
+}
+const fullLine=(d,dim,cam,c,w,x)=>ln(proj(scl(d,-EXT*1.05),dim,cam),proj(scl(d,EXT*1.05),dim,cam),c,w,x);
+
+/* ==================== 输入空间 ==================== */
+function renderIn(C){
+  const dim=C.n,cam=St.camIn,g=[];
+  g.push(axesOf(dim,cam));
+
+  // 奇异方向 v
+  for(let i=0;i<Math.min(2,C.k);i++){
+    g.push(fullLine(C.vCols[i],dim,cam,"#1864ab",.9,'opacity=".38"'));
+    const p=proj(scl(C.vCols[i],EXT*.86),dim,cam);
+    g.push(tx(p,"v"+(i+1),"#1864ab",4,-3,10.5,600));
+  }
+  // 单位圆（在 v₁,v₂ 张成的平面内）
+  if(C.k>=2)g.push(ellipse(C.vCols[0],C.vCols[1],dim,cam,"#12171c",1.2,'opacity=".5"'));
+
+  // A⁺ 的椭圆：半轴 1/σ
+  if(C.rank>=2){
+    const a1=scl(C.vCols[0],1/C.S[0]),a2=scl(C.vCols[1],1/C.S[1]);
+    g.push(ellipse(a1,a2,dim,cam,"#e8590c",1.6,'stroke-dasharray="5 4"'));
+    const big=Math.max(1/C.S[0],1/C.S[1]);
+    if(big>EXT)g.push(tx([12,VW-14],`A⁺ 的椭圆半轴 1/σ = ${(1/C.S[1]).toExponential(1)}，早已冲出画面`,"#c2261a",0,0,10.5,600));
+  }else if(C.rank===1){
+    g.push(fullLine(C.vCols[0],dim,cam,"#e8590c",1.6,'stroke-dasharray="5 4" opacity=".8"'));
+    g.push(tx([12,VW-14],"σ₂ 已归零：椭圆塌成一条线，那个方向再也回不来","#c2261a",0,0,10.5,600));
+  }
+
+  // x⋆：病态时它的范数可以到 1e7，画不进来。与其偷偷画到画布外，
+  // 不如在边缘如实标出"在这个方向，但远得画不下"。
+  const pxs=proj(C.xs,dim,cam);
+  const inView=Math.abs(pxs[0]-CX)<CX*1.5&&Math.abs(pxs[1]-CY)<CY*1.5;
+
+  if(inView){
+    // 零空间与解集（仅在 x⋆ 可见时才有意义）
+    if(C.nullBasis.length===1){
+      g.push(fullLine(C.nullBasis[0],dim,cam,"#0b7a5f",1,'stroke-dasharray="2 3" opacity=".45"'));
+      const R=EXT*1.05,d0=C.nullBasis[0];
+      g.push(ln(proj(add(C.xs,scl(d0,-R)),dim,cam),proj(add(C.xs,scl(d0,R)),dim,cam),"#0b7a5f",1.4,'stroke-dasharray="7 4"'));
+      g.push(tx(proj(add(C.xs,scl(d0,R*.6)),dim,cam),"全部解","#0b7a5f",5,-5,10));
+      if(norm(C.xs)>1e-6)g.push(rightAngle(C.xs,unit(scl(C.xs,-1)),d0,dim,cam,"#0b7a5f"));
+    }
+    g.push(arr([CX,CY],pxs,"#0b7a5f",2,""));
+    g.push(`<circle cx="${F2(pxs[0])}" cy="${F2(pxs[1])}" r="4.5" fill="#0b7a5f"/>`);
+    g.push(tx(pxs,"x⋆","#0b7a5f",8,-6,12,600));
+  }else{
+    const d=unit([pxs[0]-CX,pxs[1]-CY]),Redge=166;
+    const e=[CX+d[0]*Redge,CY+d[1]*Redge];
+    g.push(arr([CX,CY],e,"#0b7a5f",2,'stroke-dasharray="7 5"'));
+    g.push(`<circle cx="${F2(e[0])}" cy="${F2(e[1])}" r="9" fill="none" stroke="#0b7a5f" stroke-width="1.6" stroke-dasharray="3 3"/>`);
+    g.push(`<text x="${F2(CX+d[0]*(Redge-26))}" y="${F2(CY+d[1]*(Redge-26))}" text-anchor="middle" fill="#c2261a" font-family="ui-monospace,monospace" font-size="10.5" font-weight="600">x⋆ 在画面外</text>`);
+    g.push(tx([12,VW-30],`‖x⋆‖ = ${norm(C.xs).toExponential(2)}，比画布尺度大 ${(norm(C.xs)/EXT).toExponential(1)} 倍`,"#c2261a",0,0,10.5,600));
+    g.push(tx([12,VW-16],"σ 太小而没被 rcond 截断——试着把 rcond 拉大","#59636d",0,0,10));
+  }
+
+  // 你的 x（可拖）
+  const px=proj(St.x,dim,cam);
+  g.push(ln([CX,CY],px,"#12171c",1.2,'stroke-dasharray="3 3" opacity=".55"'));
+  g.push(`<circle data-drag="x" cx="${F2(px[0])}" cy="${F2(px[1])}" r="8.5" fill="#eef1f3" stroke="#12171c" stroke-width="2"/>`);
+  g.push(tx(px,"x","#12171c",11,-7,12,600));
+  return g.join("");
+}
+
+/* ==================== 输出空间 ==================== */
+function renderOut(C){
+  const dim=C.m,cam=St.camOut,g=[];
+  g.push(axesOf(dim,cam));
+
+  // 列空间
+  if(C.rank===dim){
+    g.push(`<rect x="0" y="0" width="${VW}" height="${VW}" fill="#e8590c" opacity=".045"/>`);
+    g.push(tx([12,20],"col(A) = 整个 ℝ"+["","¹","²","³"][dim]+"，b 一定有精确解","#e8590c",0,0,10.5,600));
+  }else if(C.rank===2){
+    g.push(planePatch(C.colBasis[0],C.colBasis[1],dim,cam,"#e8590c",.1));
+    g.push(tx(proj(scl(C.colBasis[0],EXT*.8),dim,cam),"col(A)","#e8590c",5,-4,10.5,600));
+  }else if(C.rank===1){
+    g.push(fullLine(C.colBasis[0],dim,cam,"#e8590c",2,'opacity=".55"'));
+    g.push(tx(proj(scl(C.colBasis[0],EXT*.8),dim,cam),"col(A)","#e8590c",5,-4,10.5,600));
+  }
+
+  // 奇异方向 u
+  for(let i=0;i<Math.min(2,C.k);i++){
+    g.push(fullLine(C.uCols[i],dim,cam,"#1864ab",.9,'opacity=".3"'));
+    g.push(tx(proj(scl(C.uCols[i],EXT*.88),dim,cam),"u"+(i+1),"#1864ab",4,-3,10.5,600));
+  }
+  // A 的椭圆：单位圆的像，半轴 σ
+  if(C.k>=2&&C.S[1]>0){
+    g.push(ellipse(scl(C.uCols[0],C.S[0]),scl(C.uCols[1],C.S[1]),dim,cam,"#e8590c",1.8,""));
+    g.push(tx(proj(scl(C.uCols[0],C.S[0]),dim,cam),`σ₁=${C.S[0].toFixed(2)}`,"#e8590c",5,14,9.5));
+  }else if(C.k>=2){
+    g.push(ln(proj(scl(C.uCols[0],-C.S[0]),dim,cam),proj(scl(C.uCols[0],C.S[0]),dim,cam),"#e8590c",2.4,""));
+    g.push(tx([12,20],"单位圆被压成了一条线段——这就是不可逆","#c2261a",0,0,10.5,600));
+  }
+
+  const pAxs=proj(C.Axs,dim,cam),pb=proj(St.b,dim,cam),pAx=proj(C.Ax,dim,cam);
+
+  // 你的残差（浅），最优残差（实 + 直角）
+  if(norm(C.rYou)>1e-9)g.push(ln(pAx,pb,"#8e2fb0",1.4,'stroke-dasharray="4 3" opacity=".5"'));
+  if(norm(C.rBest)>1e-9){
+    g.push(arr(pAxs,pb,"#8e2fb0",2,""));
+    if(C.rank>=1)g.push(rightAngle(C.Axs,unit(C.rBest),C.colBasis[0],dim,cam,"#8e2fb0"));
+    const mid=[(pAxs[0]+pb[0])/2,(pAxs[1]+pb[1])/2];
+    g.push(tx(mid,"r","#8e2fb0",7,-2,11,600));
+  }
+
+  // Ax（跟随你的 x）
+  g.push(`<circle cx="${F2(pAx[0])}" cy="${F2(pAx[1])}" r="6" fill="none" stroke="#12171c" stroke-width="1.8"/>`);
+  g.push(tx(pAx,"Ax","#12171c",9,12,10.5,600));
+  // Ax⋆
+  g.push(`<circle cx="${F2(pAxs[0])}" cy="${F2(pAxs[1])}" r="4.5" fill="#0b7a5f"/>`);
+  g.push(tx(pAxs,"Ax⋆","#0b7a5f",7,-6,11,600));
+  // b（可拖）
+  g.push(arr([CX,CY],pb,"#12171c",1.6,'opacity=".45"'));
+  g.push(`<circle data-drag="b" cx="${F2(pb[0])}" cy="${F2(pb[1])}" r="8.5" fill="#eef1f3" stroke="#12171c" stroke-width="2"/>`);
+  g.push(tx(pb,"b","#12171c",11,-7,12,600));
+  return g.join("");
+}
+
+/* ==================== 主视觉：三段流水线 ==================== */
+function trackBox(x,y,vals,labels,opts){
+  const o=opts||{},g=[],W=146,rowH=25,top=y+22,cx=x+70,maxW=56;
+  const mx=Math.max(...vals.map(v=>Math.abs(v)),0);
+  const scale=mx>0?mx:1;
+  const H=22+vals.length*rowH+14;
+  const R=(px,py,s,c,sz,w)=>`<text x="${F2(px)}" y="${F2(py)}" text-anchor="end" fill="${c}" font-family="ui-monospace,monospace" font-size="${sz}" ${w?`font-weight="${w}"`:""}>${s}</text>`;
+  g.push(`<rect x="${x}" y="${y}" width="${W}" height="${H}" fill="#e7eaee" stroke="#d5dce1"/>`);
+  g.push(tx([x+8,y+15],o.title||"","#12171c",0,0,11.5,600));
+  vals.forEach((v,i)=>{
+    const yy=top+i*rowH+11, st=o.states?o.states[i]:null;
+    g.push(ln([cx,yy-9],[cx,yy+9],"#c2cad1",1));
+    const c=st==="dead"?"#c2261a":(st==="struct"?"#8a949d":(o.color||"#12171c"));
+    if(st==="dead"||st==="struct"){
+      g.push(`<rect x="${F2(cx-3.5)}" y="${F2(yy-3.5)}" width="7" height="7" fill="none" stroke="${c}" stroke-width="1.3"/>`);
+    }else{
+      const w=Math.min(maxW,Math.abs(v)/scale*maxW);
+      if(w>0.5)g.push(`<rect x="${F2(v>=0?cx:cx-w)}" y="${F2(yy-6)}" width="${F2(w)}" height="12" fill="${c}" opacity=".85"/>`);
+      else g.push(`<circle cx="${F2(cx)}" cy="${F2(yy)}" r="1.8" fill="${c}"/>`);
+    }
+    g.push(tx([x+5,yy],labels[i],"#8a949d",0,3.5,9));
+    g.push(R(x+W-5,yy+3.5,
+      st==="struct"?"结构 0":(st==="dead"?"填 0":fmtShort(v)),
+      st==="dead"?"#c2261a":"#59636d",9,st==="dead"?600:0));
+  });
+  g.push(R(x+W-5,y+H-5,"量程 "+(mx>0?fmtShort(mx):"0"),"#8a949d",8.5,0));
+  return g.join("");
+}
+function opBadge(cx,y,sym,note,color,warn){
+  const g=[];
+  g.push(`<text x="${cx}" y="${y+26}" text-anchor="middle" fill="${color}" font-family="Times New Roman,serif" font-size="26" font-style="normal">${sym}</text>`);
+  g.push(`<line x1="${cx-30}" y1="${y+40}" x2="${cx+24}" y2="${y+40}" stroke="${color}" stroke-width="1.4"/>`);
+  g.push(`<polygon points="${cx+30},${y+40} ${cx+22},${y+36} ${cx+22},${y+44}" fill="${color}"/>`);
+  (note||"").split("|").forEach((t,i)=>{
+    g.push(`<text x="${cx}" y="${y+56+i*13}" text-anchor="middle" fill="${warn?"#c2261a":"#8a949d"}" font-family="ui-monospace,monospace" font-size="9">${t}</text>`);
+  });
+  return g.join("");
+}
+function renderPipe(C){
+  const g=[],X=[26,246,466,686],R1=44,R2=252;
+  const sb=n=>["₁","₂","₃"][n]||"";
+  // ---- 上排：A 的正向作用 ----
+  g.push(`<text x="26" y="26" fill="#1864ab" font-family="ui-monospace,monospace" font-size="10.5" letter-spacing="1.6">正向 · A 把 x 送到输出空间</text>`);
+  const structFwd=Array.from({length:C.m},(_,i)=>i>=C.k?"struct":null);
+  g.push(trackBox(X[0],R1,St.x,St.x.map((_,i)=>"x"+sb(i)),{title:"x"}));
+  g.push(trackBox(X[1],R1,C.vx,C.vx.map((_,i)=>"v"+sb(i)),{title:"Vᵀx",color:"#1864ab"}));
+  g.push(trackBox(X[2],R1,C.svx,C.svx.map((_,i)=>"u"+sb(i)),{title:"ΣVᵀx",color:"#e8590c",states:structFwd}));
+  g.push(trackBox(X[3],R1,C.Ax,C.Ax.map((_,i)=>"e"+sb(i)),{title:"Ax"}));
+  g.push(opBadge((X[0]+146+X[1])/2,R1+14,"V<tspan font-size='16' dy='-8'>T</tspan>","旋转|长度不变","#1864ab",false));
+  g.push(opBadge((X[1]+146+X[2])/2,R1+14,"Σ",
+    C.n>C.m?"×σᵢ|多出的输入维被丢掉"
+    :C.m>C.n?"×σᵢ|多出的输出维恒为 0"
+    :"×σᵢ|唯一改变长度的一步","#e8590c",C.n!==C.m));
+  g.push(opBadge((X[2]+146+X[3])/2,R1+14,"U","旋转|长度不变","#1864ab",false));
+
+  // ---- 下排：A⁺ 逐步撤销 ----
+  g.push(`<text x="26" y="234" fill="#e8590c" font-family="ui-monospace,monospace" font-size="10.5" letter-spacing="1.6">撤销 · A⁺ 把 b 送回输入空间</text>`);
+  const stBack=Array.from({length:C.n},(_,i)=>
+    i>=C.k?"struct":(C.kept[i]?null:"dead"));
+  g.push(trackBox(X[0],R2,St.b,St.b.map((_,i)=>"e"+sb(i)),{title:"b"}));
+  g.push(trackBox(X[1],R2,C.ub,C.ub.map((_,i)=>"u"+sb(i)),{title:"Uᵀb",color:"#1864ab"}));
+  g.push(trackBox(X[2],R2,C.spub,C.spub.map((_,i)=>"v"+sb(i)),{title:"Σ⁺Uᵀb",color:"#e8590c",states:stBack}));
+  g.push(trackBox(X[3],R2,C.xs,C.xs.map((_,i)=>"x"+sb(i)),{title:"x⋆",color:"#0b7a5f"}));
+  const nDead=C.kept.filter(k=>!k).length;
+  g.push(opBadge((X[0]+146+X[1])/2,R2+14,"U<tspan font-size='16' dy='-8'>T</tspan>","旋转撤销|完全可逆","#1864ab",false));
+  g.push(opBadge((X[1]+146+X[2])/2,R2+14,"Σ<tspan font-size='16' dy='-8'>+</tspan>",
+    nDead>0?"÷σᵢ ——但有 σ=0|除不动，改填 0":"÷σᵢ|都除得动","#e8590c",nDead>0));
+  g.push(opBadge((X[2]+146+X[3])/2,R2+14,"V","旋转撤销|完全可逆","#1864ab",false));
+  return g.join("");
+}
+
+/* ==================== 数值格式 ==================== */
+function fmtShort(v){
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  const a=Math.abs(v);
+  if(a>=1e4||a<1e-3)return v.toExponential(1);
+  return (Math.round(v*1000)/1000).toString();
+}
+function fmt(v){
+  if(!isFinite(v))return "∞";
+  if(v===0)return "0";
+  const a=Math.abs(v);
+  if(a>=1e5||a<1e-3)return v.toExponential(2);
+  return v.toFixed(3);
+}
+
+/* ==================== 刷新 ==================== */
+function refresh(){
+  const C=compute();
+  document.getElementById("pipe").innerHTML=renderPipe(C);
+  document.getElementById("svgIn").innerHTML=renderIn(C);
+  document.getElementById("svgOut").innerHTML=renderOut(C);
+  document.getElementById("inDim").textContent="ℝ"+["","¹","²","³"][C.n];
+  document.getElementById("outDim").textContent="ℝ"+["","¹","²","³"][C.m];
+
+  // 流水线结论。结构性损失在两侧的含义不同，必须分开算：
+  //   structOut = m-k：正向 Σ 输出里恒为 0 的分量（高矩阵，AA⁺ 只是投影）
+  //   structIn  = n-k：Σ⁺ 输出里恒为 0 的分量（宽矩阵，A⁺A 只是投影）
+  const vEl=document.getElementById("pipeVerdict");
+  const nDead=C.kept.filter(k=>!k).length;
+  const structOut=C.m-C.k, structIn=C.n-C.k;
+  if(nDead>0&&(structIn+structOut)>0){
+    vEl.className="verdict";
+    vEl.innerHTML=`<b>信息在两个地方丢掉了。</b>矩阵不是方的，形状本身就让 ${structIn+structOut} 个方向恒为零；此外还有 ${nDead} 个方向的 σ 被判成 0。这些方向在 Σ⁺ 里一律填 0——不是算不出来，是没有别的选择。`;
+  }else if(nDead>0){
+    vEl.className="verdict";
+    vEl.innerHTML=`<b>有 ${nDead} 个方向撤不回来。</b>它的 σ 是 0（或小到被 rcond 判成 0），除法在这里没有定义。看下排 Σ⁺ 那一站的空心方块——那就是<b>信息被丢弃的确切位置</b>。`;
+  }else if(structIn>0){
+    vEl.className="verdict";
+    vEl.innerHTML=`<b>输入里有一整个方向进不来。</b>列比行多，Σ 只有 ${C.k} 个奇异方向，x 在第 ${C.k+1} 个方向上的分量被直接丢掉，A⁺ 没法凭空补回来。所以 A⁺A 只是个投影而不是单位阵——这类损失和 σ=0 是两回事，改进算法救不回来。`;
+  }else if(structOut>0){
+    vEl.className="verdict";
+    vEl.innerHTML=`<b>撤销是完美的，但只对到得了的 b 有效。</b>行比列多，Ax 永远落在一张 ${C.k} 维子空间里，输出的第 ${C.k+1} 个方向恒为零。x → Ax → x⋆ 能原样回来（A⁺A = I），但 b → x⋆ → Ax⋆ 会先被投影一次（AA⁺ ≠ I）。差额就是残差。`;
+  }else if(C.cond>1e6){
+    vEl.className="verdict";
+    vEl.innerHTML=`<b>每一步都撤回来了，但代价很大。</b>最小的 σ 是 ${C.S[C.k-1].toExponential(1)}，Σ⁺ 那一站要除以它——看那一列的"量程"跳到了 ${fmtShort(Math.max(...C.spub.map(Math.abs)))}。撤得动不等于结果可信：b 里的相对误差会被放大 cond(A) = ${C.cond.toExponential(1)} 倍再落到 x⋆ 上。`;
+  }else{
+    vEl.className="verdict calm";
+    vEl.innerHTML=`<b>三步都干净地撤回来了。</b>矩阵是方的，所有 σ 都不为零，Σ⁺ 处处除得动。此时 A⁺ 就是货真价实的逆：A⁺A = AA⁺ = I，伪逆没有做任何妥协——这是最平淡、也最少见的情况。`;
+  }
+
+  // 数值
+  document.getElementById("nums").innerHTML=
+    C.S.map((s,i)=>`<dt>σ${["₁","₂","₃"][i]}</dt><dd class="${!C.kept[i]?"hot":""}">${fmtShort(s)}</dd>`).join("")+
+    `<dt>有效秩</dt><dd class="${C.rank<C.k?"warm":""}">${C.rank} / ${C.k}</dd>`+
+    `<dt>cond(A)</dt><dd class="${C.cond>1e6?"hot":C.cond>1e3?"warm":""}">${fmt(C.cond)}</dd>`+
+    `<dt>‖A⁺‖₂</dt><dd class="${C.normAp>1e4?"hot":C.normAp>1e2?"warm":""}">${fmt(C.normAp)}</dd>`+
+    `<dt>‖x⋆‖</dt><dd>${fmt(norm(C.xs))}</dd>`+
+    `<dt>‖r‖ 最优</dt><dd>${fmt(norm(C.rBest))}</dd>`;
+
+  // σ 滑块回显
+  C.S.forEach((s,i)=>{
+    const row=document.querySelector(`.srow[data-si="${i}"]`);if(!row)return;
+    row.querySelector(".val").textContent=s>0?s.toExponential(2):"0";
+    row.classList.toggle("cut",!C.kept[i]);
+    const rg=row.querySelector("input");
+    if(document.activeElement!==rg)rg.value=sigToPos(s);
+  });
+
+  // 活的概念栏：每条只在成立时点亮
+  const items=[
+    {h:"U 与 Vᵀ",t:"旋转，长度一点不变。所以它们永远可以原样撤销——伪逆里从来不出问题的部分。",
+     on:"1"},
+    {h:"Σ",t:"整个变换里唯一改变长度的一步。σᵢ 就是第 i 个方向的拉伸倍数。",on:"1"},
+    {h:"σ = 0",t:`有 ${nDead} 个方向的 σ 被判为 0。除法在那里没有定义，伪逆只能填 0——这是它全部妥协的来源。`,
+     on:nDead>0?"warn":"0"},
+    {h:"矩阵不是方的",t:structIn>0
+       ?`列比行多，x 有 ${structIn} 个方向进不来，A⁺A 只是投影。这类损失与数值无关，换算法也救不回来。`
+       :`行比列多，输出有 ${structOut} 个方向永远到不了，AA⁺ 只是投影。b 落在那些方向上的部分只能变成残差。`,
+     on:(structIn+structOut)>0?"warn":"0"},
+    {h:"σ 很小但没被截断",t:`cond(A) = ${fmt(C.cond)}。Σ⁺ 要除以一个极小的数，输入里的微小误差会被放大同样的倍数。`,
+     on:C.cond>1e6?"warn":"0"},
+    {h:"b 在列空间外",t:`残差 ‖r‖ = ${fmt(norm(C.rBest))}，且垂直于 col(A)。方程无解，投影是唯一能做的妥协。`,
+     on:norm(C.rBest)>1e-8?"1":"0"},
+    {h:"解不唯一",t:`null(A) 有 ${C.n-C.rank} 个自由度，满足条件的 x 有无穷多个。伪逆在其中挑范数最小的那个。`,
+     on:C.n-C.rank>0?"1":"0"},
+    {h:"A⁺ 就是 A⁻¹",t:"所有 σ 都非零且矩阵是方的，此时伪逆退化成普通的逆，没有任何妥协。",
+     on:(C.m===C.n&&C.rank===C.n)?"1":"0"}
+  ];
+  document.getElementById("concepts").innerHTML=items.map(it=>
+    `<li data-on="${it.on}"><span class="h">${it.h}</span>${it.t}</li>`).join("");
+
+  // 挑战读数
+  const ry=norm(C.rYou),rb=norm(C.rBest),nx=norm(St.x),nxs=norm(C.xs);
+  document.getElementById("duelRows").innerHTML=
+    `<div class="row"><span class="k">你的 ‖Ax − b‖</span><span class="v you">${fmt(ry)}</span></div>`+
+    `<div class="row"><span class="k">最优 ‖Ax⋆ − b‖</span><span class="v best">${fmt(rb)}</span></div>`+
+    `<div class="row"><span class="k">你的 ‖x‖</span><span class="v you">${fmt(nx)}</span></div>`+
+    `<div class="row"><span class="k">最优 ‖x⋆‖</span><span class="v best">${fmt(nxs)}</span></div>`;
+  const msg=document.getElementById("duelMsg");
+  const gap=ry-rb;
+  if(gap>1e-7){
+    msg.className="msg";
+    const pct=rb>1e-12?(gap/rb*100):Infinity;
+    msg.innerHTML=`残差比最优大 <b>${fmt(gap)}</b>${isFinite(pct)?`（差 ${pct.toFixed(1)}%）`:""}。继续拖动 x 试试——你会发现无论往哪个方向动，都只会更大。`;
+  }else if(nx>nxs+1e-6){
+    msg.className="msg norm";
+    msg.innerHTML=`<b>残差和最优完全一样，但你的 x 更长。</b>你正停在解集上的另一点：这些 x 都同样好地拟合了 b，方程分不出高下。伪逆用第二条规则打破平局——<b>挑最短的那个</b>，也就是 x⋆。`;
+  }else{
+    msg.className="msg win";
+    msg.innerHTML=`<b>你正站在 x⋆ 上。</b>再往任何方向动，残差都会变大（若解不唯一，则是范数会变大）。这两句话合起来，就是 Moore–Penrose 伪逆的定义。`;
+  }
+}
+
+/* ==================== 交互 ==================== */
+function buildSigmaRows(){
+  const box=document.getElementById("sigmas");
+  box.innerHTML=St.S.map((s,i)=>
+    `<div class="srow" data-si="${i}">
+       <span class="nm">σ<sub style="font-size:9px">${i+1}</sub></span>
+       <input type="range" min="0" max="1000" value="${sigToPos(s)}" aria-label="奇异值 sigma ${i+1}">
+       <span class="val">${s>0?s.toExponential(2):"0"}</span>
+     </div>`).join("");
+  box.querySelectorAll(".srow").forEach(row=>{
+    const i=+row.dataset.si;
+    row.querySelector("input").addEventListener("input",e=>{
+      setSigma(i,posToSig(+e.target.value));refresh();
+    });
+  });
+}
+function buildCases(){
+  document.getElementById("cases").innerHTML=CASES.map((c,i)=>
+    `<button data-i="${i}" class="${c.risky?"risky":""}" aria-pressed="${i===St.ci}">
+       <span class="tag">${c.m}×${c.n}${c.risky?" · 危险":""}</span>${c.name}<br>
+       <span style="font-size:11.5px;opacity:.72">${c.note}</span>
+     </button>`).join("");
+}
+document.getElementById("cases").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  loadCase(+b.dataset.i);buildCases();refresh();
+});
+document.getElementById("rcond").addEventListener("input",e=>{
+  St.rcond=posToRc(+e.target.value);
+  document.getElementById("rcondVal").textContent=St.rcond.toExponential(1);
+  refresh();
+});
+document.getElementById("jump").addEventListener("click",()=>{
+  St.x=compute().xs.slice();refresh();
+});
+
+function wire(id,which){
+  const svg=document.getElementById(id);
+  let mode=null,last=null;
+  const dimOf=()=>which==="out"?St.m:St.n;
+  const camOf=()=>which==="out"?St.camOut:St.camIn;
+  const loc=ev=>{const r=svg.getBoundingClientRect();
+    return[(ev.clientX-r.left)/r.width*VW,(ev.clientY-r.top)/r.height*VW];};
+  svg.addEventListener("pointerdown",ev=>{
+    svg.setPointerCapture(ev.pointerId);last=loc(ev);
+    const tag=ev.target.dataset&&ev.target.dataset.drag;
+    if(tag==="x"||tag==="b")mode=tag;
+    else if(dimOf()===3)mode="rot";
+  });
+  svg.addEventListener("pointermove",ev=>{
+    if(!mode)return;
+    const p=loc(ev),dx=p[0]-last[0],dy=p[1]-last[1];last=p;
+    if(mode==="rot"){
+      const c=camOf();
+      c.yaw-=dx*.011;
+      c.pitch=Math.max(-1.35,Math.min(1.35,c.pitch+dy*.011));
+    }else{
+      const dw=screenDelta(dx,dy,dimOf(),camOf());
+      const tgt=mode==="x"?St.x:St.b;
+      for(let i=0;i<tgt.length;i++)tgt[i]=Math.max(-2.8,Math.min(2.8,tgt[i]+dw[i]));
+    }
+    refresh();
+  });
+  const stop=()=>{mode=null;};
+  svg.addEventListener("pointerup",stop);
+  svg.addEventListener("pointercancel",stop);
+}
+wire("svgIn","in");wire("svgOut","out");
+
+/* ==================== 启动 ==================== */
+document.getElementById("rcond").value=rcToPos(St.rcond);
+document.getElementById("rcondVal").textContent=St.rcond.toExponential(1);
+loadCase(0);buildCases();refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,1708 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>对偶空间交互学习看板</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;min-height:100vh;padding:1rem;background:inherit}.page-nav{width:100%;max-width:736px;margin:0 auto .75rem}.back-home{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid light-dark(rgb(26 28 31 / 12%),rgb(255 255 255 / 14%));border-radius:10px;color:light-dark(rgb(35 105 171),rgb(131 195 255));background:light-dark(rgb(255 255 255 / 92%),rgb(45 45 45 / 92%));font:600 14px/1.2 -apple-system,system-ui,"Segoe UI",sans-serif;text-decoration:none}.back-home:hover,.back-home:focus-visible{background:light-dark(rgb(229 242 255),rgb(13 39 63));outline:none}iframe{display:block;width:100%;max-width:736px;height:calc(100vh - 5.5rem);margin:0 auto;border:0}</style>
+</head>
+<body>
+<header class="page-nav"><a class="back-home" href="index.html">← 返回矩阵学习主页</a></header>
+<iframe sandbox="allow-scripts" referrerpolicy="no-referrer" title="对偶空间交互学习看板" srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;对偶空间交互学习看板&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(--background) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: light-dark(rgb(255 255 255), rgb(24 24 24));
+  --foreground: light-dark(rgb(26 28 31), rgb(255 255 255));
+  --card: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --card-foreground: var(--foreground);
+  --popover: light-dark(rgb(255 255 255), rgb(45 45 45));
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(rgb(51 156 255), rgb(131 195 255));
+  --primary-foreground: light-dark(rgb(255 255 255), rgb(13 13 13));
+  --secondary: light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%));
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: light-dark(
+    rgb(26 28 31 / 49.4%),
+    rgb(255 255 255 / 49.8%)
+  );
+  --accent: light-dark(rgb(229 242 255), rgb(13 39 63));
+  --accent-foreground: var(--primary);
+  --destructive: light-dark(rgb(226 85 7), rgb(255 133 73));
+  --border: light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%));
+  --input: light-dark(
+    rgb(26 28 31 / 11.8%),
+    color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+  );
+  --ring: light-dark(rgb(51 156 255), rgb(131 195 255 / 76%));
+  --font-size-base: 14px;
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans: -apple-system, system-ui, &quot;Segoe UI&quot;, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 430;
+  --font-weight-medium: 500;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --radius: 12.5px;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+  --color-background-primary: var(--background);
+  --color-text-primary: var(--foreground);
+  --color-border-secondary: var(--border);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html &gt; body {
+  margin: 0;
+  padding: 5px;
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-normal);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: pointer;
+  font-weight: var(--viz-font-weight-medium);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--font-weight-medium);
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: superellipse(1.5);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+#widget &gt; :not(.card) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: none;
+  font-size: var(--font-size-tooltip);
+  line-height: var(--line-height-tooltip);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.viz-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: var(--font-weight-medium);
+}
+
+small,
+.text-small,
+.viz-badge {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+.btn {
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn-primary {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: padding-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: padding-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  padding: 0;
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  min-height: 26px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: 28px;
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: superellipse(1.5);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 72px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 32px 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: superellipse(1.5);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+    linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 10px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-check {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  border-color: var(--input);
+  border-radius: var(--radius-sm);
+  corner-shape: superellipse(1.5);
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 2px solid var(--primary);
+  background:
+    radial-gradient(circle, var(--primary-foreground) 0 2.5px, transparent 3px),
+    var(--primary);
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--primary);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: 0;
+  accent-color: var(--primary);
+  background: linear-gradient(
+      color-mix(in srgb, var(--foreground) 7%, transparent),
+      color-mix(in srgb, var(--foreground) 7%, transparent)
+    )
+    center / 100% 2px no-repeat;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+    [aria-pressed=&quot;true&quot;],
+    [aria-selected=&quot;true&quot;],
+    .is-selected
+  ) {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id=&quot;dual-space-learning-lab&quot; class=&quot;dsl-lab&quot; aria-label=&quot;对偶空间交互看板&quot;&gt;
+  &lt;style&gt;
+    #dual-space-learning-lab {
+      color: var(--foreground);
+      display: grid;
+      gap: 1rem;
+      width: 100%;
+      --dsl-grid: color-mix(in srgb, var(--foreground) 10%, transparent);
+      --dsl-axis: color-mix(in srgb, var(--foreground) 28%, transparent);
+      --dsl-soft-1: color-mix(in srgb, var(--viz-series-1) 14%, transparent);
+      --dsl-soft-2: color-mix(in srgb, var(--viz-series-2) 14%, transparent);
+      --dsl-soft-3: color-mix(in srgb, var(--viz-series-3) 14%, transparent);
+      --dsl-muted-card: color-mix(in srgb, var(--card-foreground) 72%, transparent);
+    }
+
+    #dual-space-learning-lab .dsl-controls,
+    #dual-space-learning-lab .dsl-buttons,
+    #dual-space-learning-lab .dsl-inline {
+      align-items: center;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+
+    #dual-space-learning-lab .dsl-controls {
+      justify-content: space-between;
+    }
+
+    #dual-space-learning-lab .dsl-main {
+      align-items: start;
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: minmax(0, 1.12fr) minmax(16rem, .88fr);
+    }
+
+    #dual-space-learning-lab .dsl-plane {
+      display: block;
+      height: auto;
+      touch-action: none;
+      width: 100%;
+    }
+
+    #dual-space-learning-lab .dsl-grid-line {
+      stroke: var(--dsl-grid);
+      stroke-width: 1;
+    }
+
+    #dual-space-learning-lab .dsl-axis {
+      stroke: var(--dsl-axis);
+      stroke-width: 1;
+    }
+
+    #dual-space-learning-lab .dsl-level {
+      fill: none;
+      stroke: color-mix(in srgb, var(--foreground) 24%, transparent);
+      stroke-width: 1;
+    }
+
+    #dual-space-learning-lab .dsl-kernel {
+      fill: none;
+      stroke: var(--viz-series-2);
+      stroke-width: 3;
+    }
+
+    #dual-space-learning-lab .dsl-unit {
+      fill: none;
+      stroke: var(--viz-series-3);
+      stroke-width: 3;
+    }
+
+    #dual-space-learning-lab .dsl-unit-alt {
+      fill: none;
+      stroke: var(--viz-series-5);
+      stroke-width: 3;
+    }
+
+    #dual-space-learning-lab .dsl-vector {
+      fill: none;
+      stroke-linecap: round;
+      stroke-width: 4;
+    }
+
+    #dual-space-learning-lab .dsl-v {
+      stroke: var(--viz-series-1);
+    }
+
+    #dual-space-learning-lab .dsl-f {
+      stroke: var(--viz-series-2);
+    }
+
+    #dual-space-learning-lab .dsl-b1 {
+      stroke: var(--viz-series-1);
+    }
+
+    #dual-space-learning-lab .dsl-b2 {
+      stroke: var(--viz-series-2);
+    }
+
+    #dual-space-learning-lab .dsl-handle {
+      cursor: grab;
+      stroke: var(--background);
+      stroke-width: 2;
+    }
+
+    #dual-space-learning-lab .dsl-handle:active {
+      cursor: grabbing;
+    }
+
+    #dual-space-learning-lab .dsl-label {
+      fill: var(--foreground);
+      font-weight: 500;
+    }
+
+    #dual-space-learning-lab .dsl-small {
+      fill: var(--muted-foreground);
+    }
+
+    #dual-space-learning-lab .dsl-stats {
+      display: grid;
+      gap: .75rem;
+    }
+
+    #dual-space-learning-lab .dsl-panel {
+      display: grid;
+      gap: .65rem;
+    }
+
+    #dual-space-learning-lab .dsl-muted {
+      color: var(--dsl-muted-card);
+    }
+
+    #dual-space-learning-lab .dsl-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+    }
+
+    #dual-space-learning-lab .dsl-chip {
+      background: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted-foreground);
+      padding: .2rem .55rem;
+    }
+
+    #dual-space-learning-lab .dsl-chip.is-hot {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    #dual-space-learning-lab .dsl-form {
+      display: grid;
+      gap: .5rem;
+    }
+
+    #dual-space-learning-lab .dsl-row {
+      align-items: center;
+      display: grid;
+      gap: .5rem;
+      grid-template-columns: 4.8rem minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    #dual-space-learning-lab .dsl-input {
+      background: var(--background);
+      border: 1px solid var(--input);
+      border-radius: .45rem;
+      box-sizing: border-box;
+      color: var(--foreground);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      min-width: 0;
+      padding: .25rem .35rem;
+      width: 5.5rem;
+    }
+
+    #dual-space-learning-lab .dsl-input:focus {
+      border-color: var(--ring);
+      outline: 2px solid color-mix(in srgb, var(--ring) 36%, transparent);
+      outline-offset: 1px;
+    }
+
+    #dual-space-learning-lab .dsl-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    #dual-space-learning-lab .dsl-table th,
+    #dual-space-learning-lab .dsl-table td {
+      border-bottom: 1px solid var(--border);
+      padding: .35rem .25rem;
+      text-align: left;
+    }
+
+    #dual-space-learning-lab .dsl-table td {
+      font-variant-numeric: tabular-nums;
+    }
+
+    #dual-space-learning-lab .dsl-table tr:last-child th,
+    #dual-space-learning-lab .dsl-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    #dual-space-learning-lab .dsl-hidden {
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      #dual-space-learning-lab .dsl-main {
+        grid-template-columns: 1fr;
+      }
+
+      #dual-space-learning-lab .dsl-row {
+        grid-template-columns: 4.8rem 1fr 1fr;
+      }
+    }
+  &lt;/style&gt;
+
+  &lt;div class=&quot;dsl-controls&quot;&gt;
+    &lt;div class=&quot;dsl-buttons&quot; role=&quot;group&quot; aria-label=&quot;学习视角&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn-primary&quot; data-mode=&quot;functional&quot;&gt;线性测量器&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-mode=&quot;dualbasis&quot;&gt;对偶基&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;dsl-buttons&quot; id=&quot;dsl-functional-presets&quot; role=&quot;group&quot; aria-label=&quot;测量器预设&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn-primary&quot; data-fpreset=&quot;unit&quot;&gt;f(v)=1&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-fpreset=&quot;readx&quot;&gt;读 x&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-fpreset=&quot;ready&quot;&gt;读 y&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-fpreset=&quot;tilt&quot;&gt;斜向测量&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;dsl-buttons dsl-hidden&quot; id=&quot;dsl-basis-presets&quot; role=&quot;group&quot; aria-label=&quot;基预设&quot;&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn btn-primary&quot; data-bpreset=&quot;standard&quot;&gt;标准基&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-bpreset=&quot;skew&quot;&gt;斜基&lt;/button&gt;
+      &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-bpreset=&quot;near&quot;&gt;接近相关&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;section class=&quot;dsl-main&quot;&gt;
+    &lt;svg class=&quot;dsl-plane&quot; viewBox=&quot;0 0 580 370&quot; role=&quot;img&quot; aria-labelledby=&quot;dsl-title dsl-desc&quot;&gt;
+      &lt;title id=&quot;dsl-title&quot;&gt;对偶空间交互图&lt;/title&gt;
+      &lt;desc id=&quot;dsl-desc&quot;&gt;展示线性泛函如何测量向量，以及对偶基如何对基向量给出克罗内克 δ。&lt;/desc&gt;
+      &lt;defs&gt;
+        &lt;marker id=&quot;dsl-arrow-v&quot; markerWidth=&quot;10&quot; markerHeight=&quot;10&quot; refX=&quot;8&quot; refY=&quot;5&quot; orient=&quot;auto&quot;&gt;
+          &lt;path d=&quot;M 0 0 L 10 5 L 0 10 z&quot; fill=&quot;var(--viz-series-1)&quot;&gt;&lt;/path&gt;
+        &lt;/marker&gt;
+        &lt;marker id=&quot;dsl-arrow-f&quot; markerWidth=&quot;10&quot; markerHeight=&quot;10&quot; refX=&quot;8&quot; refY=&quot;5&quot; orient=&quot;auto&quot;&gt;
+          &lt;path d=&quot;M 0 0 L 10 5 L 0 10 z&quot; fill=&quot;var(--viz-series-2)&quot;&gt;&lt;/path&gt;
+        &lt;/marker&gt;
+        &lt;marker id=&quot;dsl-arrow-b2&quot; markerWidth=&quot;10&quot; markerHeight=&quot;10&quot; refX=&quot;8&quot; refY=&quot;5&quot; orient=&quot;auto&quot;&gt;
+          &lt;path d=&quot;M 0 0 L 10 5 L 0 10 z&quot; fill=&quot;var(--viz-series-2)&quot;&gt;&lt;/path&gt;
+        &lt;/marker&gt;
+      &lt;/defs&gt;
+      &lt;g id=&quot;dsl-grid&quot;&gt;&lt;/g&gt;
+      &lt;g id=&quot;dsl-lines&quot;&gt;&lt;/g&gt;
+      &lt;g id=&quot;dsl-vectors&quot;&gt;&lt;/g&gt;
+      &lt;text class=&quot;dsl-small text-small&quot; id=&quot;dsl-plot-hint&quot; x=&quot;290&quot; y=&quot;352&quot;&gt;拖动蓝色向量端点；拖动橙色端点改变测量器 f&lt;/text&gt;
+    &lt;/svg&gt;
+
+    &lt;div class=&quot;dsl-stats&quot;&gt;
+      &lt;article class=&quot;card dsl-panel&quot; id=&quot;dsl-functional-panel&quot;&gt;
+        &lt;div class=&quot;dsl-muted text-small&quot;&gt;当前配对&lt;/div&gt;
+        &lt;div id=&quot;dsl-pairing&quot; class=&quot;viz-stat-value&quot;&gt;f(v)=1.00&lt;/div&gt;
+        &lt;div id=&quot;dsl-functional-text&quot;&gt;f 是线性测量器；v 落在 f=1 的等值线上，所以测量值为 1。&lt;/div&gt;
+        &lt;div class=&quot;dsl-badges&quot; id=&quot;dsl-functional-badges&quot; aria-label=&quot;测量器标签&quot;&gt;&lt;/div&gt;
+        &lt;div class=&quot;dsl-form&quot; aria-label=&quot;测量器参数&quot;&gt;
+          &lt;div class=&quot;dsl-row&quot;&gt;
+            &lt;strong&gt;v&lt;/strong&gt;
+            &lt;label&gt;x = &lt;input class=&quot;dsl-input&quot; type=&quot;number&quot; min=&quot;-4&quot; max=&quot;4&quot; step=&quot;0.1&quot; data-input=&quot;vx&quot; aria-label=&quot;向量 v 的 x 坐标&quot;&gt;&lt;/label&gt;
+            &lt;label&gt;y = &lt;input class=&quot;dsl-input&quot; type=&quot;number&quot; min=&quot;-4&quot; max=&quot;4&quot; step=&quot;0.1&quot; data-input=&quot;vy&quot; aria-label=&quot;向量 v 的 y 坐标&quot;&gt;&lt;/label&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;dsl-row&quot;&gt;
+            &lt;strong&gt;f&lt;/strong&gt;
+            &lt;label&gt;a = &lt;input class=&quot;dsl-input&quot; type=&quot;number&quot; min=&quot;-4&quot; max=&quot;4&quot; step=&quot;0.1&quot; data-input=&quot;fa&quot; aria-label=&quot;线性泛函 f 的 a 系数&quot;&gt;&lt;/label&gt;
+            &lt;label&gt;b = &lt;input class=&quot;dsl-input&quot; type=&quot;number&quot; min=&quot;-4&quot; max=&quot;4&quot; step=&quot;0.1&quot; data-input=&quot;fb&quot; aria-label=&quot;线性泛函 f 的 b 系数&quot;&gt;&lt;/label&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+
+      &lt;article class=&quot;card dsl-panel dsl-hidden&quot; id=&quot;dsl-basis-panel&quot;&gt;
+        &lt;div class=&quot;dsl-muted text-small&quot;&gt;对偶基读数&lt;/div&gt;
+        &lt;div id=&quot;dsl-basis-title&quot; class=&quot;viz-stat-value&quot;&gt;β¹(b₁)=1, β¹(b₂)=0&lt;/div&gt;
+        &lt;div id=&quot;dsl-basis-text&quot;&gt;β¹ 的零线穿过 b₂，β¹=1 的线穿过 b₁；它是在读“b₁ 方向的坐标”。&lt;/div&gt;
+        &lt;div class=&quot;dsl-inline&quot; role=&quot;group&quot; aria-label=&quot;选择对偶基&quot;&gt;
+          &lt;button type=&quot;button&quot; class=&quot;btn btn-primary&quot; data-beta=&quot;one&quot;&gt;看 β¹&lt;/button&gt;
+          &lt;button type=&quot;button&quot; class=&quot;btn&quot; data-beta=&quot;two&quot;&gt;看 β²&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;table class=&quot;dsl-table&quot; aria-label=&quot;对偶基配对表&quot;&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;
+              &lt;th&gt;&lt;/th&gt;
+              &lt;th&gt;b₁&lt;/th&gt;
+              &lt;th&gt;b₂&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody&gt;
+            &lt;tr&gt;
+              &lt;th&gt;β¹&lt;/th&gt;
+              &lt;td id=&quot;dsl-m11&quot;&gt;1.00&lt;/td&gt;
+              &lt;td id=&quot;dsl-m12&quot;&gt;0.00&lt;/td&gt;
+            &lt;/tr&gt;
+            &lt;tr&gt;
+              &lt;th&gt;β²&lt;/th&gt;
+              &lt;td id=&quot;dsl-m21&quot;&gt;0.00&lt;/td&gt;
+              &lt;td id=&quot;dsl-m22&quot;&gt;1.00&lt;/td&gt;
+            &lt;/tr&gt;
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+        &lt;div class=&quot;dsl-form&quot; aria-label=&quot;基向量参数&quot;&gt;
+          &lt;div class=&quot;dsl-row&quot;&gt;
+            &lt;strong&gt;b₁&lt;/strong&gt;
+            &lt;label&gt;x = &lt;input class=&quot;dsl-input&quot; type=&quot;number&quot; min=&quot;-4&quot; max=&quot;4&quot; step=&quot;0.1&quot; data-input=&quot;b1x&quot; aria-label=&quot;基向量 b1 的 x 坐标&quot;&gt;&lt;/label&gt;
+            &lt;label&gt;y = &lt;input class=&quot;dsl-input&quot; type=&quot;number&quot; min=&quot;-4&quot; max=&quot;4&quot; step=&quot;0.1&quot; data-input=&quot;b1y&quot; aria-label=&quot;基向量 b1 的 y 坐标&quot;&gt;&lt;/label&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;dsl-row&quot;&gt;
+            &lt;strong&gt;b₂&lt;/strong&gt;
+            &lt;label&gt;x = &lt;input class=&quot;dsl-input&quot; type=&quot;number&quot; min=&quot;-4&quot; max=&quot;4&quot; step=&quot;0.1&quot; data-input=&quot;b2x&quot; aria-label=&quot;基向量 b2 的 x 坐标&quot;&gt;&lt;/label&gt;
+            &lt;label&gt;y = &lt;input class=&quot;dsl-input&quot; type=&quot;number&quot; min=&quot;-4&quot; max=&quot;4&quot; step=&quot;0.1&quot; data-input=&quot;b2y&quot; aria-label=&quot;基向量 b2 的 y 坐标&quot;&gt;&lt;/label&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+
+      &lt;article class=&quot;card dsl-panel&quot;&gt;
+        &lt;div class=&quot;dsl-muted text-small&quot;&gt;核心区别&lt;/div&gt;
+        &lt;div id=&quot;dsl-rule-text&quot;&gt;向量 v 是被测量的对象；对偶向量 f 是测量规则。f(v)=1 只是一次测量的结果，不等于“两个向量互为对偶”。&lt;/div&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+(() =&gt; {
+  const root = document.getElementById(&#x27;dual-space-learning-lab&#x27;);
+  const svg = root.querySelector(&#x27;.dsl-plane&#x27;);
+  const grid = root.querySelector(&#x27;#dsl-grid&#x27;);
+  const lines = root.querySelector(&#x27;#dsl-lines&#x27;);
+  const vectorsLayer = root.querySelector(&#x27;#dsl-vectors&#x27;);
+  const modeButtons = Array.from(root.querySelectorAll(&#x27;[data-mode]&#x27;));
+  const fPresetButtons = Array.from(root.querySelectorAll(&#x27;[data-fpreset]&#x27;));
+  const bPresetButtons = Array.from(root.querySelectorAll(&#x27;[data-bpreset]&#x27;));
+  const betaButtons = Array.from(root.querySelectorAll(&#x27;[data-beta]&#x27;));
+  const functionalPresets = root.querySelector(&#x27;#dsl-functional-presets&#x27;);
+  const basisPresets = root.querySelector(&#x27;#dsl-basis-presets&#x27;);
+  const functionalPanel = root.querySelector(&#x27;#dsl-functional-panel&#x27;);
+  const basisPanel = root.querySelector(&#x27;#dsl-basis-panel&#x27;);
+  const plotHint = root.querySelector(&#x27;#dsl-plot-hint&#x27;);
+  const pairingNode = root.querySelector(&#x27;#dsl-pairing&#x27;);
+  const functionalText = root.querySelector(&#x27;#dsl-functional-text&#x27;);
+  const functionalBadges = root.querySelector(&#x27;#dsl-functional-badges&#x27;);
+  const basisTitle = root.querySelector(&#x27;#dsl-basis-title&#x27;);
+  const basisText = root.querySelector(&#x27;#dsl-basis-text&#x27;);
+  const ruleText = root.querySelector(&#x27;#dsl-rule-text&#x27;);
+  const inputs = Array.from(root.querySelectorAll(&#x27;.dsl-input&#x27;));
+  const inputMap = Object.fromEntries(inputs.map((input) =&gt; [input.dataset.input, input]));
+  const matrixNodes = {
+    m11: root.querySelector(&#x27;#dsl-m11&#x27;),
+    m12: root.querySelector(&#x27;#dsl-m12&#x27;),
+    m21: root.querySelector(&#x27;#dsl-m21&#x27;),
+    m22: root.querySelector(&#x27;#dsl-m22&#x27;)
+  };
+
+  const origin = { x: 290, y: 185 };
+  const scale = 58;
+  const bound = 4.2;
+  const eps = 0.04;
+  let mode = &#x27;functional&#x27;;
+  let activeFPreset = &#x27;unit&#x27;;
+  let activeBPreset = &#x27;standard&#x27;;
+  let activeBeta = &#x27;one&#x27;;
+  let dragTarget = null;
+  let functional = {
+    v: { x: 1.25, y: 1.5 },
+    f: { a: .4, b: .3333333333 }
+  };
+  let basis = {
+    b1: { x: 1, y: 0 },
+    b2: { x: 0, y: 1 }
+  };
+
+  const fPresets = {
+    unit: { v: { x: 1.25, y: 1.5 }, f: { a: .4, b: .3333333333 } },
+    readx: { v: { x: 2, y: 1.2 }, f: { a: 1, b: 0 } },
+    ready: { v: { x: 1.5, y: 2 }, f: { a: 0, b: 1 } },
+    tilt: { v: { x: 2, y: -.6 }, f: { a: .8, b: -.5 } }
+  };
+
+  const bPresets = {
+    standard: { b1: { x: 1, y: 0 }, b2: { x: 0, y: 1 } },
+    skew: { b1: { x: 2, y: .8 }, b2: { x: .7, y: 2.1 } },
+    near: { b1: { x: 2.2, y: .9 }, b2: { x: 2.7, y: 1.15 } }
+  };
+
+  function fmt(value) {
+    return Math.abs(value) &lt; eps ? &#x27;0.00&#x27; : value.toFixed(2);
+  }
+
+  function fmt1(value) {
+    return Math.abs(value) &lt; eps ? &#x27;0.0&#x27; : value.toFixed(1);
+  }
+
+  function clamp(value) {
+    return Math.max(-bound, Math.min(bound, Math.round(value * 10) / 10));
+  }
+
+  function toScreen(point) {
+    return { x: origin.x + point.x * scale, y: origin.y - point.y * scale };
+  }
+
+  function fromScreen(point) {
+    return {
+      x: clamp((point.x - origin.x) / scale),
+      y: clamp((origin.y - point.y) / scale)
+    };
+  }
+
+  function dot(covector, vector) {
+    return covector.a * vector.x + covector.b * vector.y;
+  }
+
+  function det(u, v) {
+    return u.x * v.y - u.y * v.x;
+  }
+
+  function norm2(covector) {
+    return Math.hypot(covector.a, covector.b);
+  }
+
+  function setButtons() {
+    modeButtons.forEach((button) =&gt; {
+      const selected = button.dataset.mode === mode;
+      button.classList.toggle(&#x27;btn-primary&#x27;, selected);
+      button.setAttribute(&#x27;aria-pressed&#x27;, String(selected));
+    });
+    fPresetButtons.forEach((button) =&gt; {
+      const selected = button.dataset.fpreset === activeFPreset;
+      button.classList.toggle(&#x27;btn-primary&#x27;, selected);
+      button.setAttribute(&#x27;aria-pressed&#x27;, String(selected));
+    });
+    bPresetButtons.forEach((button) =&gt; {
+      const selected = button.dataset.bpreset === activeBPreset;
+      button.classList.toggle(&#x27;btn-primary&#x27;, selected);
+      button.setAttribute(&#x27;aria-pressed&#x27;, String(selected));
+    });
+    betaButtons.forEach((button) =&gt; {
+      const selected = button.dataset.beta === activeBeta;
+      button.classList.toggle(&#x27;btn-primary&#x27;, selected);
+      button.setAttribute(&#x27;aria-pressed&#x27;, String(selected));
+    });
+  }
+
+  function drawGrid() {
+    let markup = &#x27;&#x27;;
+    for (let i = -4; i &lt;= 4; i += 1) {
+      const x = origin.x + i * scale;
+      const y = origin.y - i * scale;
+      markup += `&lt;line class=&quot;dsl-grid-line&quot; x1=&quot;${x}&quot; y1=&quot;25&quot; x2=&quot;${x}&quot; y2=&quot;330&quot;&gt;&lt;/line&gt;`;
+      markup += `&lt;line class=&quot;dsl-grid-line&quot; x1=&quot;48&quot; y1=&quot;${y}&quot; x2=&quot;532&quot; y2=&quot;${y}&quot;&gt;&lt;/line&gt;`;
+    }
+    markup += `&lt;line class=&quot;dsl-axis&quot; x1=&quot;48&quot; y1=&quot;${origin.y}&quot; x2=&quot;532&quot; y2=&quot;${origin.y}&quot;&gt;&lt;/line&gt;`;
+    markup += `&lt;line class=&quot;dsl-axis&quot; x1=&quot;${origin.x}&quot; y1=&quot;25&quot; x2=&quot;${origin.x}&quot; y2=&quot;330&quot;&gt;&lt;/line&gt;`;
+    markup += `&lt;text class=&quot;dsl-small text-small&quot; x=&quot;516&quot; y=&quot;${origin.y - 8}&quot;&gt;x&lt;/text&gt;`;
+    markup += `&lt;text class=&quot;dsl-small text-small&quot; x=&quot;${origin.x + 8}&quot; y=&quot;38&quot;&gt;y&lt;/text&gt;`;
+    grid.innerHTML = markup;
+  }
+
+  function lineFor(covector, c) {
+    const length = norm2(covector);
+    if (length &lt;= eps) return null;
+    const n = { x: covector.a / length, y: covector.b / length };
+    const d = c / length;
+    const base = { x: n.x * d, y: n.y * d };
+    const tangent = { x: -n.y, y: n.x };
+    const p1 = toScreen({ x: base.x - tangent.x * 6, y: base.y - tangent.y * 6 });
+    const p2 = toScreen({ x: base.x + tangent.x * 6, y: base.y + tangent.y * 6 });
+    return { p1, p2 };
+  }
+
+  function lineMarkup(covector, c, cls) {
+    const line = lineFor(covector, c);
+    if (!line) return &#x27;&#x27;;
+    return `&lt;line class=&quot;${cls}&quot; x1=&quot;${line.p1.x}&quot; y1=&quot;${line.p1.y}&quot; x2=&quot;${line.p2.x}&quot; y2=&quot;${line.p2.y}&quot;&gt;&lt;/line&gt;`;
+  }
+
+  function arrowMarkup(vector, cls, marker, label, handle, fill) {
+    const p = toScreen(vector);
+    const labelX = Math.max(35, Math.min(530, p.x + 10));
+    const labelY = Math.max(28, Math.min(328, p.y - 10));
+    const handleMarkup = handle
+      ? `&lt;circle class=&quot;dsl-handle&quot; data-drag=&quot;${handle}&quot; cx=&quot;${p.x}&quot; cy=&quot;${p.y}&quot; r=&quot;9&quot; fill=&quot;${fill}&quot;&gt;&lt;/circle&gt;`
+      : &#x27;&#x27;;
+    return `
+      &lt;line class=&quot;dsl-vector ${cls}&quot; x1=&quot;${origin.x}&quot; y1=&quot;${origin.y}&quot; x2=&quot;${p.x}&quot; y2=&quot;${p.y}&quot; marker-end=&quot;url(#${marker})&quot;&gt;&lt;/line&gt;
+      ${handleMarkup}
+      &lt;text class=&quot;dsl-label text-small&quot; x=&quot;${labelX}&quot; y=&quot;${labelY}&quot;&gt;${label}&lt;/text&gt;
+    `;
+  }
+
+  function renderFunctional() {
+    const { v, f } = functional;
+    const value = dot(f, v);
+    let linesMarkup = &#x27;&#x27;;
+    for (let c = -3; c &lt;= 3; c += 1) {
+      if (c !== 0 &amp;&amp; c !== 1) linesMarkup += lineMarkup(f, c, &#x27;dsl-level&#x27;);
+    }
+    linesMarkup += lineMarkup(f, 0, &#x27;dsl-kernel&#x27;);
+    linesMarkup += lineMarkup(f, 1, &#x27;dsl-unit&#x27;);
+    lines.innerHTML = linesMarkup;
+
+    const fLength = norm2(f);
+    const fArrow = { x: f.a * 1.8, y: f.b * 1.8 };
+    vectorsLayer.innerHTML = `
+      ${arrowMarkup(v, &#x27;dsl-v&#x27;, &#x27;dsl-arrow-v&#x27;, &#x27;v&#x27;, &#x27;v&#x27;, &#x27;var(--viz-series-1)&#x27;)}
+      ${arrowMarkup(fArrow, &#x27;dsl-f&#x27;, &#x27;dsl-arrow-f&#x27;, &#x27;f 的代表&#x27;, &#x27;f&#x27;, &#x27;var(--viz-series-2)&#x27;)}
+      &lt;text class=&quot;dsl-small text-small&quot; x=&quot;314&quot; y=&quot;32&quot;&gt;绿色线：f=1；橙色线：f=0&lt;/text&gt;
+    `;
+
+    const onUnit = Math.abs(value - 1) &lt;= eps;
+    const hasFunctional = fLength &gt; eps;
+    pairingNode.textContent = `f(v) = ${fmt(value)}`;
+    functionalText.textContent = hasFunctional
+      ? onUnit
+        ? &#x27;v 落在 f=1 的等值线上，所以 f(v)=1；这只是一次测量结果，不是“互为对偶基”。&#x27;
+        : &#x27;移动 v 会穿过不同等值线；每条平行线代表相同的测量值。&#x27;
+      : &#x27;f 的两个系数都为 0 时，它是零测量器，所有向量都被测成 0。&#x27;;
+    functionalBadges.innerHTML = [
+      { text: `f(x,y)=${fmt(f.a)}x+${fmt(f.b)}y`, hot: true },
+      { text: onUnit ? &#x27;v 在 f=1 上&#x27; : &#x27;v 不在 f=1 上&#x27;, hot: onUnit },
+      { text: &#x27;f 是测量规则&#x27;, hot: true },
+      { text: &#x27;v 是被测对象&#x27;, hot: false }
+    ].map((badge) =&gt; `&lt;span class=&quot;dsl-chip text-small${badge.hot ? &#x27; is-hot&#x27; : &#x27;&#x27;}&quot;&gt;${badge.text}&lt;/span&gt;`).join(&#x27;&#x27;);
+    ruleText.textContent = &#x27;对偶配对写作 f(v)。如果借助欧氏内积把 f 表成一个箭头，那只是表示方法；真正的 f 是“输入向量、输出数字”的线性规则。&#x27;;
+    plotHint.textContent = &#x27;拖动蓝色向量端点；拖动橙色端点改变测量器 f&#x27;;
+  }
+
+  function inverseRows() {
+    const determinant = det(basis.b1, basis.b2);
+    if (Math.abs(determinant) &lt;= eps) return null;
+    return {
+      beta1: { a: basis.b2.y / determinant, b: -basis.b2.x / determinant },
+      beta2: { a: -basis.b1.y / determinant, b: basis.b1.x / determinant },
+      determinant
+    };
+  }
+
+  function renderBasis() {
+    const rows = inverseRows();
+    let lineMarkupText = &#x27;&#x27;;
+    let vectorMarkupText = &#x27;&#x27;;
+    vectorMarkupText += arrowMarkup(basis.b1, &#x27;dsl-b1&#x27;, &#x27;dsl-arrow-v&#x27;, &#x27;b₁&#x27;, &#x27;b1&#x27;, &#x27;var(--viz-series-1)&#x27;);
+    vectorMarkupText += arrowMarkup(basis.b2, &#x27;dsl-b2&#x27;, &#x27;dsl-arrow-b2&#x27;, &#x27;b₂&#x27;, &#x27;b2&#x27;, &#x27;var(--viz-series-2)&#x27;);
+
+    if (!rows) {
+      lines.innerHTML = &#x27;&#x27;;
+      vectorsLayer.innerHTML = vectorMarkupText;
+      basisTitle.textContent = &#x27;这两个向量不能形成基&#x27;;
+      basisText.textContent = &#x27;b₁ 和 b₂ 线性相关时，没有唯一坐标，也就没有对应的对偶基。&#x27;;
+      Object.values(matrixNodes).forEach((node) =&gt; {
+        node.textContent = &#x27;无&#x27;;
+      });
+      ruleText.textContent = &#x27;对偶基依赖“先有一组基”。基塌成一条线时，坐标读取器也就无法唯一确定。&#x27;;
+      return;
+    }
+
+    const beta = activeBeta === &#x27;one&#x27; ? rows.beta1 : rows.beta2;
+    lineMarkupText += lineMarkup(beta, 0, &#x27;dsl-kernel&#x27;);
+    lineMarkupText += lineMarkup(beta, 1, activeBeta === &#x27;one&#x27; ? &#x27;dsl-unit&#x27; : &#x27;dsl-unit-alt&#x27;);
+    lines.innerHTML = lineMarkupText;
+    vectorsLayer.innerHTML = `${vectorMarkupText}&lt;text class=&quot;dsl-small text-small&quot; x=&quot;300&quot; y=&quot;32&quot;&gt;${activeBeta === &#x27;one&#x27; ? &#x27;β¹=0 穿过 b₂，β¹=1 穿过 b₁&#x27; : &#x27;β²=0 穿过 b₁，β²=1 穿过 b₂&#x27;}&lt;/text&gt;`;
+
+    const values = {
+      m11: dot(rows.beta1, basis.b1),
+      m12: dot(rows.beta1, basis.b2),
+      m21: dot(rows.beta2, basis.b1),
+      m22: dot(rows.beta2, basis.b2)
+    };
+    Object.entries(values).forEach(([key, value]) =&gt; {
+      matrixNodes[key].textContent = fmt(value);
+    });
+    basisTitle.textContent = activeBeta === &#x27;one&#x27; ? &#x27;β¹(b₁)=1, β¹(b₂)=0&#x27; : &#x27;β²(b₁)=0, β²(b₂)=1&#x27;;
+    basisText.textContent = activeBeta === &#x27;one&#x27;
+      ? `β¹(x,y)=${fmt(rows.beta1.a)}x+${fmt(rows.beta1.b)}y；它读取 b₁ 坐标，忽略 b₂ 坐标。`
+      : `β²(x,y)=${fmt(rows.beta2.a)}x+${fmt(rows.beta2.b)}y；它读取 b₂ 坐标，忽略 b₁ 坐标。`;
+    ruleText.textContent = &#x27;真正的对偶基关系是一整张配对表：βⁱ(bⱼ)=δⁱⱼ。只有等于 1 还不够，还要对另一个基向量等于 0。&#x27;;
+    plotHint.textContent = &#x27;拖动 b₁、b₂；观察 β=0 和 β=1 的线怎样跟着变&#x27;;
+  }
+
+  function updateInputs() {
+    const values = {
+      vx: functional.v.x,
+      vy: functional.v.y,
+      fa: functional.f.a,
+      fb: functional.f.b,
+      b1x: basis.b1.x,
+      b1y: basis.b1.y,
+      b2x: basis.b2.x,
+      b2y: basis.b2.y
+    };
+    Object.entries(values).forEach(([key, value]) =&gt; {
+      const input = inputMap[key];
+      if (document.activeElement !== input) input.value = fmt1(value);
+    });
+  }
+
+  function render() {
+    const inFunctional = mode === &#x27;functional&#x27;;
+    functionalPresets.classList.toggle(&#x27;dsl-hidden&#x27;, !inFunctional);
+    basisPresets.classList.toggle(&#x27;dsl-hidden&#x27;, inFunctional);
+    functionalPanel.classList.toggle(&#x27;dsl-hidden&#x27;, !inFunctional);
+    basisPanel.classList.toggle(&#x27;dsl-hidden&#x27;, inFunctional);
+    setButtons();
+    if (inFunctional) renderFunctional();
+    else renderBasis();
+    updateInputs();
+  }
+
+  function pointerPoint(event) {
+    const pt = svg.createSVGPoint();
+    pt.x = event.clientX;
+    pt.y = event.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  function updateDrag(target, point) {
+    const next = fromScreen(point);
+    if (target === &#x27;v&#x27;) functional.v = next;
+    if (target === &#x27;f&#x27;) functional.f = { a: next.x / 1.8, b: next.y / 1.8 };
+    if (target === &#x27;b1&#x27;) basis.b1 = next;
+    if (target === &#x27;b2&#x27;) basis.b2 = next;
+    activeFPreset = &#x27;&#x27;;
+    activeBPreset = &#x27;&#x27;;
+    render();
+  }
+
+  function updateInput(input, normalize) {
+    const key = input.dataset.input;
+    const raw = Number(input.value);
+    if (!Number.isFinite(raw)) return;
+    const value = clamp(raw);
+    if (key === &#x27;vx&#x27;) functional.v.x = value;
+    if (key === &#x27;vy&#x27;) functional.v.y = value;
+    if (key === &#x27;fa&#x27;) functional.f.a = value;
+    if (key === &#x27;fb&#x27;) functional.f.b = value;
+    if (key === &#x27;b1x&#x27;) basis.b1.x = value;
+    if (key === &#x27;b1y&#x27;) basis.b1.y = value;
+    if (key === &#x27;b2x&#x27;) basis.b2.x = value;
+    if (key === &#x27;b2y&#x27;) basis.b2.y = value;
+    if (normalize) input.value = fmt1(value);
+    activeFPreset = &#x27;&#x27;;
+    activeBPreset = &#x27;&#x27;;
+    render();
+  }
+
+  modeButtons.forEach((button) =&gt; {
+    button.addEventListener(&#x27;click&#x27;, () =&gt; {
+      mode = button.dataset.mode;
+      render();
+    });
+  });
+
+  fPresetButtons.forEach((button) =&gt; {
+    button.addEventListener(&#x27;click&#x27;, () =&gt; {
+      const preset = fPresets[button.dataset.fpreset];
+      activeFPreset = button.dataset.fpreset;
+      functional = { v: { ...preset.v }, f: { ...preset.f } };
+      mode = &#x27;functional&#x27;;
+      render();
+    });
+  });
+
+  bPresetButtons.forEach((button) =&gt; {
+    button.addEventListener(&#x27;click&#x27;, () =&gt; {
+      const preset = bPresets[button.dataset.bpreset];
+      activeBPreset = button.dataset.bpreset;
+      basis = { b1: { ...preset.b1 }, b2: { ...preset.b2 } };
+      mode = &#x27;dualbasis&#x27;;
+      render();
+    });
+  });
+
+  betaButtons.forEach((button) =&gt; {
+    button.addEventListener(&#x27;click&#x27;, () =&gt; {
+      activeBeta = button.dataset.beta;
+      render();
+    });
+  });
+
+  inputs.forEach((input) =&gt; {
+    input.addEventListener(&#x27;input&#x27;, () =&gt; updateInput(input, false));
+    input.addEventListener(&#x27;change&#x27;, () =&gt; updateInput(input, true));
+  });
+
+  vectorsLayer.addEventListener(&#x27;pointerdown&#x27;, (event) =&gt; {
+    const handle = event.target.closest(&#x27;[data-drag]&#x27;);
+    if (!handle) return;
+    dragTarget = handle.dataset.drag;
+    handle.setPointerCapture(event.pointerId);
+  });
+
+  vectorsLayer.addEventListener(&#x27;pointermove&#x27;, (event) =&gt; {
+    if (!dragTarget) return;
+    updateDrag(dragTarget, pointerPoint(event));
+  });
+
+  vectorsLayer.addEventListener(&#x27;pointerup&#x27;, () =&gt; {
+    dragTarget = null;
+  });
+
+  vectorsLayer.addEventListener(&#x27;pointercancel&#x27;, () =&gt; {
+    dragTarget = null;
+  });
+
+  drawGrid();
+  render();
+})();
+&lt;/script&gt;
+
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+
+  const getTrigger = (target) =&gt;
+    target?.nodeType === Node.ELEMENT_NODE
+      ? target.closest(&quot;[data-tooltip]&quot;)
+      : null;
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handleLeave = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    const trigger = getTrigger(event.target);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    document.removeEventListener(&quot;pointerover&quot;, handlePointerOpen);
+    document.removeEventListener(&quot;pointerout&quot;, handleLeave);
+    document.removeEventListener(&quot;focusin&quot;, handleFocusIn);
+    document.removeEventListener(&quot;focusout&quot;, handleLeave);
+    document.removeEventListener(&quot;keydown&quot;, handleKeyDown);
+    document.removeEventListener(&quot;contextmenu&quot;, handleContextMenu);
+    tooltip = null;
+  };
+
+  document.addEventListener(&quot;pointerover&quot;, handlePointerOpen);
+  document.addEventListener(&quot;pointerout&quot;, handleLeave);
+  document.addEventListener(&quot;focusin&quot;, handleFocusIn);
+  document.addEventListener(&quot;focusout&quot;, handleLeave);
+  document.addEventListener(&quot;keydown&quot;, handleKeyDown);
+  document.addEventListener(&quot;contextmenu&quot;, handleContextMenu);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+</body>
+</html>
